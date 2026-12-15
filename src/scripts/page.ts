@@ -63,6 +63,8 @@ let scrubbing = false;
 let holdPx = 0;
 const warmed: HTMLImageElement[] = [];
 let heroPinned = false;
+/** Phones and tablets: the chapters' text scrolls with the page and is never moved from here (see global.css). */
+let flowing = false;
 let wsSide = false;
 /* ---------- the height of the screen, held still ---------- */
 // A phone's address bar folds away and comes back while the page scrolls. Safari and Chrome on Android keep svh and
@@ -135,13 +137,15 @@ window.__stage = (mount) => {
 };
 /** Things that only change with the layout: where a chapter's text comes to rest, and how wide the marquees are. */
 function layout() {
-  const top = parseFloat(getComputedStyle(firstCopy).top);
-  holdPx = Number.isFinite(top) ? top : window.innerHeight * 0.6;
   heroPinned = getComputedStyle(heroPin).position === 'sticky';
   wsSide = getComputedStyle(wsCopy).position === 'sticky';
   S.zTravel.top = parseFloat(getComputedStyle(travelStage).top) || 0;
   S.zTravel.h = travelStage.offsetHeight;
   S.zTravel.cx = travelStage.getBoundingClientRect().left + travelStage.offsetWidth / 2;
+  const copy = getComputedStyle(firstCopy);
+  flowing = copy.position !== 'sticky';
+  // pinned text comes to rest at its own top; flowing text is measured from the foot of the bottle's box
+  holdPx = flowing ? (S.zTravel.h ? S.zTravel.top + S.zTravel.h : window.innerHeight * 0.6) : parseFloat(copy.top) || 0;
   if (wsSide) S.zWs = null;
   for (const m of marquees) { const half = m.el.scrollWidth / 2; if (half !== m.half || !m.anim) { m.half = half; run(m); } }
 }
@@ -252,13 +256,14 @@ function measure() {
     if (scrubCanvas) setVar(scrubCanvas, '--so', alone.toFixed(2));
     chapters.forEach((ch, i) => {
       const t = S.cf - i;
-      const o = clamp01((t + 0.24) / 0.18) * clamp01((0.88 - t) / 0.14);
+      // flowing text is there long before it reaches the screen, and fades as it goes behind the bottle
+      const o = flowing ? clamp01((t + 0.3) / 0.1) * clamp01((0.86 - t) / 0.18) : clamp01((t + 0.24) / 0.18) * clamp01((0.88 - t) / 0.14);
       const ov = o.toFixed(2);
       setVar(copies[i], '--o', ov);
       // a faded text block must not take clicks or focus: its buttons are still in the page
       if (copies[i].inert !== o < 0.4) copies[i].inert = o < 0.4;
       const ghost = ghosts[i];
-      if (ghost) { setVar(ghost, '--o', ov); setVar(ghost, '--p', clamp(t, -0.3, 1.2).toFixed(3)); }
+      if (ghost) { setVar(ghost, '--o', ov); setVar(ghost, '--p', flowing ? '.5' : clamp(t, -0.3, 1.2).toFixed(3)); }
       // chapters near the screen keep their text and number on layers of their own
       const near = t > -0.9 && t < 1.6;
       if (nearNow[i] !== near) { nearNow[i] = near; ch.classList.toggle('near', near); }

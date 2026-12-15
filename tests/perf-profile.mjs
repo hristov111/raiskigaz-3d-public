@@ -101,7 +101,8 @@ for (const dev of DEVICES) {
   const at = await page.evaluate(() => {
     const vh = innerHeight; const q = (s) => document.querySelector(s);
     const t = q('#products'); const ch = t.offsetHeight / t.querySelectorAll('.chapter').length;
-    const st = parseFloat(getComputedStyle(t.querySelector('.chapter-copy')).top) || 0;
+    const cs = getComputedStyle(t.querySelector('.chapter-copy'));
+    const st = cs.position === 'sticky' ? parseFloat(cs.top) || 0 : (() => { const z = t.querySelector('.travel-stage'), zs = getComputedStyle(z); return zs.display === 'none' ? 0 : (parseFloat(zs.top) || 0) + z.offsetHeight; })();
     const w = q('#wholesale'); const top = (el) => el.getBoundingClientRect().top + scrollY;
     return {
       vh, c: [0, 1, 2, 3].map((i) => Math.round(top(t) + (i + 0.5) * ch - st)),

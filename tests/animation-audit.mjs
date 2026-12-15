@@ -207,13 +207,16 @@ async function audit(browser, vp) {
     const t = document.getElementById('products');
     const copy = t.querySelector('.chapter-copy');
     const cs = getComputedStyle(copy);
-    return { top: t.getBoundingClientRect().top + scrollY, h: t.offsetHeight, n: t.querySelectorAll('.chapter').length, sticky: cs.position === 'sticky', stickyTop: parseFloat(cs.top) || 0 };
+    return { top: t.getBoundingClientRect().top + scrollY, h: t.offsetHeight, n: t.querySelectorAll('.chapter').length, sticky: cs.position === 'sticky', stickyTop: parseFloat(cs.top) || 0,
+      // phones and tablets: the text flows, and is under its bottle when the middle of the chapter is at the foot of the bottle's box
+      foot: (() => { const z = t.querySelector('.travel-stage'), zs = getComputedStyle(z); return zs.display === 'none' ? 0 : (parseFloat(zs.top) || 0) + z.offsetHeight; })() };
   });
   const chH = travel.h / travel.n;
   const roomsSeen = new Set();
   const chapterIssues = [], bottleIssues = [], glowIssues = [], fadeIssues = [];
   for (let i = 0; i < travel.n; i++) {
-    const y = travel.sticky ? travel.top + (i + 0.4) * chH - travel.stickyTop : travel.top + i * chH + 40;
+    const y = travel.sticky ? travel.top + (i + 0.4) * chH - travel.stickyTop : travel.foot ? travel.top + (i + 0.5) * chH - travel.foot : travel.top + i * chH + 40;
+    const rests = travel.sticky || travel.foot > 0;
     await go(page, y, 1000);
     overflows.push(await overflow(`chapter ${i + 1}`));
     const c = await page.evaluate(({ i, stageOn, scrubOn }) => {
@@ -259,8 +262,8 @@ async function audit(browser, vp) {
     const label = `bottle ${i + 1}`;
     if (c.opacity < 0.95) chapterIssues.push(`${label}: text is at ${Math.round(c.opacity * 100)}% when it should be at rest`);
     if ((stageOn || scrubOn) && c.contrast < 4.5) chapterIssues.push(`${label}: heading contrast on its room is only ${c.contrast.toFixed(1)}`);
-    if (travel.sticky && c.bottom > c.vh + 1) chapterIssues.push(`${label}: text is cut off by ${Math.round(c.bottom - c.vh)}px at the bottom`);
-    if (travel.sticky && c.top < c.barB - 1) chapterIssues.push(`${label}: text runs under the top bar`);
+    if (rests && c.bottom > c.vh + 1) chapterIssues.push(`${label}: text is cut off by ${Math.round(c.bottom - c.vh)}px at the bottom`);
+    if (rests && c.top < c.barB - 1) chapterIssues.push(`${label}: text runs under the top bar`);
     if (c.plateOut || c.copyOut) chapterIssues.push(`${label}: heading or plate wider than the screen`);
     if (stageOn) {
       // the 3D bottle is drawn into the .travel-stage box
@@ -283,15 +286,15 @@ async function audit(browser, vp) {
     if (!stageOn && !scrubOn && c.still < 50) bottleIssues.push(`${label}: still image missing`);
 
     // leaving: at the end of the chapter the text must be gone before the next one arrives
-    if (travel.sticky) {
-      await go(page, travel.top + (i + 0.95) * chH - travel.stickyTop, 250);
+    if (rests) {
+      await go(page, travel.top + (i + 0.95) * chH - (travel.sticky ? travel.stickyTop : travel.foot), 250);
       const o = await page.evaluate((i) => Number(getComputedStyle(document.querySelectorAll('.chapter-copy')[i]).opacity), i);
       if (o > 0.05) fadeIssues.push(`${label}: still at ${Math.round(o * 100)}% when the next text arrives`);
     }
   }
   add(vp, 'Room colour change per bottle', roomsSeen.size === travel.n, `${roomsSeen.size} different rooms for ${travel.n} bottles`);
   add(vp, 'Chapter text: comes to rest unclipped', chapterIssues.length === 0, chapterIssues.join('; '));
-  add(vp, 'Chapter text: fades before the next', travel.sticky ? fadeIssues.length === 0 : null, fadeIssues.join('; '));
+  add(vp, 'Chapter text: fades before the next', travel.sticky || travel.foot ? fadeIssues.length === 0 : null, fadeIssues.join('; '));
   add(vp, stageOn ? 'Bottle: 3D carousel and drifting shapes' : scrubOn ? 'Bottle: frames on canvas' : 'Bottle: still image', bottleIssues.length === 0, bottleIssues.join('; '));
   add(vp, 'Light behind the bottle (breathing)', stageOn || scrubOn ? glowIssues.length === 0 : null, glowIssues.join('; '));
   if (scrubOn) {

@@ -19,7 +19,7 @@ The 3D canvas is one fixed layer over the page (`.stage`, as tall as the largest
 never resizes it). It does not decide where things go. Three ordinary boxes in the CSS layout do:
 
 - `.hero-stage` and `.hero-stage2`: where the two first-screen bottles stand (a still fills each until the 3D takes over); `S.zHero`, `S.zHero2`.
-- `.travel-stage`: the sticky box a travelling bottle floats in.
+- `.travel-stage`: the sticky box a travelling bottle floats in. On phones the chapter text scrolls past behind it.
 - `.wholesale-visual`: the pallet's box in the flowing layout (on wide screens the pallet is pinned to the
   right instead and this box is hidden).
 
@@ -133,6 +133,12 @@ Rules the page follows; `PERFORMANCE-AUDIT.md` has the measurements behind them.
   section restyles everything in it on every frame.
 - **Room colours go where they are read:** `paintRoom()` sets them on the fixed `.room` layer and on the travel
   section. Each chapter gets its own text colours once at start; the other sections have theirs in the stylesheet.
+- **On phones and tablets the chapters' text is not pinned.** Up to 899 px wide, and on any touch screen, a chapter's
+  text and its big number are ordinary page content: they move with the finger and pass behind the bottle, which is
+  the only thing that stays. `page.ts` only fades the text out as it goes. Pinned text stopped and started during a
+  flick, and iPhones have open bugs that shift pinned elements while the browser's bars fold (WebKit 297779). On a
+  computer the text is still pinned. `holdPx` is the foot of the bottle's box in the first case, the text's resting
+  line in the second.
 - **The height of the screen is held still.** `holdHeight()` in `page.ts` reads it once and gives it to the stylesheet
   in pixels: `--sv`, a hundredth of the height with the address bar showing, and `--lv`, the full height. It is read
   again when the width changes, when the height changes by more than a bar's worth, or at the top of the page. Safari

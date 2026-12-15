@@ -468,6 +468,21 @@ html.is-3d.pin-wholesale .ws-word-b{display:block}
 html.is-3d.pin-wholesale .ws-word{-webkit-mask-image:linear-gradient(90deg,transparent 34%,#000 56%);mask-image:linear-gradient(90deg,transparent 34%,#000 56%)}
 html.is-3d.pin-wholesale .wholesale-copy{position:sticky;top:0;height:calc(var(--sv) * 100);justify-content:center;width:min(36vw,34rem)}
 
+/* ---------- the travel on phones and tablets: the text is ordinary page text ----------
+   Nothing holds it or moves it, so it goes exactly where the finger takes it, in every browser: pinned text stops
+   and starts during a flick, and iPhones misplace pinned elements while their bars fold. Only the bottle stays; the
+   text and the big number pass behind it on their way out, where page.ts fades the text (--o, opacity only). A chapter's text is in the
+   middle of the free space under the bottle at the moment its bottle is in the middle of its stay. The height is at
+   least twice that space, so the last bottle has had its time before the wholesale section comes in. */
+@media (max-width:899px),(pointer:coarse){
+  html:is(.is-3d,.scrub) .chapter{height:max(calc(var(--sv) * 110),calc((var(--sv) * 100 - var(--bar-h) - var(--stage-h)) * 2));display:flex;flex-direction:column;justify-content:center;padding-top:calc(var(--sv) * 100 - var(--bar-h) - var(--stage-h))}
+  html:is(.is-3d,.scrub) .chapter-copy{position:relative;top:auto;z-index:0;margin:0 auto;transition:none}
+  html:is(.is-3d,.scrub) .chapter-copy::before{display:none}
+  html:is(.is-3d,.scrub) .chapter.near .chapter-copy{will-change:opacity}
+  html:is(.is-3d,.scrub) .chapter.near .ghost{will-change:auto}
+  html:is(.is-3d,.scrub) .ghost{position:absolute;left:0;right:0;top:calc(50% - var(--stage-h) + var(--sv) * 6);height:auto;translate:none;opacity:1}
+}
+
 /* ---------- short landscape screens: too low to stack, so the bottle stands beside the text ---------- */
 @media (max-height:520px) and (orientation:landscape){
   .hero-pin{grid-template-columns:minmax(0,20%) 1fr minmax(0,20%);grid-template-rows:auto auto;grid-template-areas:"s1 top s2" "s1 bottom s2";align-content:center;column-gap:clamp(8px,2vw,20px);padding-top:calc(var(--bar-h) + 8px);padding-bottom:10px}
@@ -485,7 +500,7 @@ html.is-3d.pin-wholesale .wholesale-copy{position:sticky;top:0;height:calc(var(-
   .hero-hint{display:none!important}
   html:is(.is-3d,.scrub){--stage-h:calc(calc(var(--sv) * 100) - var(--bar-h))}
   html:is(.is-3d,.scrub) .travel-stage{width:36%}
-  html:is(.is-3d,.scrub) .chapter-copy{top:calc(var(--bar-h) + 8px);margin-left:38%;width:60%;max-width:none;align-items:flex-start;text-align:left}
+  html:is(.is-3d,.scrub) .chapter-copy{z-index:2;top:calc(var(--bar-h) + 8px);margin-left:38%;width:60%;max-width:none;align-items:flex-start;text-align:left}
   html:is(.is-3d,.scrub) .chapter h2{font-size:clamp(1.3rem,3.6vw,1.9rem)}
   html:is(.is-3d,.scrub) .chapter-text{font-size:1rem;margin-top:.5rem}
   html:is(.is-3d,.scrub) .spec{display:none}
@@ -495,6 +510,12 @@ html.is-3d.pin-wholesale .wholesale-copy{position:sticky;top:0;height:calc(var(-
   html:is(.is-3d,.scrub) .room-shadow{left:18%}
   html:is(.is-3d,.scrub) .ghost{font-size:30vw}
   html.is-3d .wholesale-visual{height:calc(calc(var(--sv) * 100) - var(--bar-h) - 16px)}
+}
+
+/* the same screens, with the text flowing past beside the bottle instead of under it */
+@media (max-height:520px) and (orientation:landscape) and (max-width:899px),(max-height:520px) and (orientation:landscape) and (pointer:coarse){
+  html:is(.is-3d,.scrub) .chapter{height:calc(var(--sv) * 150);padding-top:0;padding-bottom:calc(var(--sv) * 100 - var(--bar-h))}
+  html:is(.is-3d,.scrub) .chapter-copy{top:auto}
 }
 
 /* ---------- small screens ---------- */

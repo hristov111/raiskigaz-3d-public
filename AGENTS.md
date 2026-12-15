@@ -249,6 +249,8 @@ one usually costs frames on a phone. The reasons are in `docs/ARCHITECTURE.md` (
    still while a phone's address bar folds. Never write `vh`, `svh`, `lvh` or `dvh` in a rule, and never ask for a
    height in a media query the bar can cross: use `.pin-hero` and `.pin-wholesale`. Otherwise the text jumps
    hundreds of pixels during a scroll in iPhone browsers other than Safari.
+8. On phones and tablets nothing with text in it is pinned in the chapters, and no script moves it. Do not put
+   `position:sticky`, `position:fixed` or a scroll-driven `translate` back on `.chapter-copy` or `.ghost` there.
 
 ## 8. Things that will trip you
 

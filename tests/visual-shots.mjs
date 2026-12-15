@@ -38,12 +38,12 @@ for (const s of SIZES) {
     const t = document.getElementById('products'); const cs = getComputedStyle(t.querySelector('.chapter-copy'));
     return { stage: document.querySelectorAll('.stage canvas').length === 1, pin: document.getElementById('top').offsetHeight - innerHeight,
       pinned: getComputedStyle(document.querySelector('.hero-pin')).position === 'sticky', side: getComputedStyle(document.querySelector('.wholesale-copy')).position === 'sticky', visual: top('.wholesale-visual'),
-      travel: top('#products'), chH: t.offsetHeight / 4, sticky: cs.position === 'sticky' ? parseFloat(cs.top) : 0,
+      travel: top('#products'), chH: t.offsetHeight / 4, sticky: cs.position === 'sticky' ? parseFloat(cs.top) : (() => { const z = t.querySelector('.travel-stage'), zs = getComputedStyle(z); return zs.display === 'none' ? 0 : (parseFloat(zs.top) || 0) + z.offsetHeight; })(),
       ws: top('#wholesale'), terms: top('.terms'), quote: top('#quote'), phone: top('.sheet-phone'), faq: top('#faq'), menu: getComputedStyle(document.querySelector('.bar-menu')).display !== 'none' };
   });
   await shot('first-screen', 0, 2500);
   if (g.stage && g.pinned) await shot('release-halfway', (await page.evaluate(() => document.getElementById('top').offsetHeight - document.querySelector('.hero-pin').offsetHeight)) * 0.5);
-  for (let i = 0; i < 4; i++) await shot(`bottle-${i + 1}-at-rest`, g.travel + (i + 0.4) * g.chH - g.sticky, 1800);
+  for (let i = 0; i < 4; i++) await shot(`bottle-${i + 1}-at-rest`, g.travel + (i + 0.5) * g.chH - g.sticky, 1800);
   await shot('between-bottle-1-and-2', g.travel + 0.97 * g.chH - g.sticky, 1200);
   await shot('wholesale-arriving', g.ws - s.h * 0.45, 1500);
   await shot('wholesale-settled', g.side ? g.ws + s.h * 0.35 : g.visual - 80, 2600);

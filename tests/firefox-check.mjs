@@ -71,10 +71,11 @@ try {
 
     const at = await js(`
       const t = document.querySelector('#products'), n = t.querySelectorAll('.chapter').length, ch = t.offsetHeight / n;
+      const foot = (() => { const z = t.querySelector('.travel-stage'), zs = getComputedStyle(z); return zs.display === 'none' ? 0 : (parseFloat(zs.top) || 0) + z.offsetHeight; })();
       const st = parseFloat(getComputedStyle(t.querySelector('.chapter-copy')).top) || 0, top = (el) => el.getBoundingClientRect().top + scrollY;
       const w = document.querySelector('#wholesale');
       const sticky = getComputedStyle(t.querySelector('.chapter-copy')).position === 'sticky';
-      return { sticky, c: [0, 1, 2, 3].map((i) => Math.round(sticky ? top(t) + (i + 0.5) * ch - st : top(t.querySelectorAll('.chapter')[i]) + 40)), ws: Math.round(top(w) + Math.max(0, w.offsetHeight - innerHeight) * 0.75),
+      return { sticky, c: [0, 1, 2, 3].map((i) => Math.round(sticky || foot ? top(t) + (i + 0.5) * ch - (sticky ? st : foot) : top(t.querySelectorAll('.chapter')[i]) + 40)), ws: Math.round(top(w) + Math.max(0, w.offsetHeight - innerHeight) * 0.75),
         quote: Math.round(top(document.querySelector('#quote'))), end: document.documentElement.scrollHeight - innerHeight };`);
 
     // chapters: text at rest and readable, each in its own room

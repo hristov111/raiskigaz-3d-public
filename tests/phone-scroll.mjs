@@ -4,6 +4,8 @@
 // inside apps) and which does not hold the reader's place (iPhones before iOS 27). In every chapter the window grows
 // and shrinks by the height of the bar, and neither the page nor the text may move. Then the phone is turned, where
 // the layout must follow, and the page is opened with the bar already folded.
+// Then the chapters are flicked through with a finger, on a processor slowed six times, and the text is followed
+// frame by frame: it has to keep its place on the page, so on the screen it moves as the finger does and no other way.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
@@ -44,6 +46,28 @@ for (const [name, w, small, large] of PHONES) {
     for (const h of [(small + large) / 2 | 0, large, small]) { await size(page, w, h); const b = await at(); page_ = Math.max(page_, Math.abs(b[0] - a[0])); text = Math.max(text, Math.abs(b[1] - a[1])); }
     check(page_ < 1 && text < 1, `chapter ${i + 1}: page moves ${Math.round(page_)} px, text ${Math.round(text)} px`);
   }
+
+  const cdp = await ctx.newCDPSession(page);
+  await page.evaluate(() => {
+    scrollTo(0, document.getElementById('products').offsetTop - innerHeight * 0.5);
+    const texts = [...document.querySelectorAll('.chapter-copy, .ghost')];
+    const at = () => texts.map((e) => e.getBoundingClientRect().top + scrollY);
+    const home = at(); const seen = window.__seen = { frames: 0, off: 0, from: scrollY, far: 0 };
+    const look = () => { at().forEach((y, i) => { seen.off = Math.max(seen.off, Math.abs(y - home[i])); }); seen.far = Math.max(seen.far, scrollY - seen.from); seen.frames++; requestAnimationFrame(look); };
+    requestAnimationFrame(look);
+  });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  for (const way of [1, 1, 1, 1, 1, -1, -1, 1, -1]) {
+    const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x: w * 0.7, y, id: 1 }] });
+    const a = small * (way > 0 ? 0.85 : 0.3), b = small * (way > 0 ? 0.3 : 0.85);
+    await touch('touchStart', a);
+    for (let k = 1; k <= 14; k++) { await page.waitForTimeout(10); await touch('touchMove', a + (b - a) * (k / 14)); }
+    await touch('touchEnd'); await page.waitForTimeout(500);
+  }
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  const seen = await page.evaluate(() => window.__seen);
+  check(seen.far > small && seen.off < 1, `flicked through ${Math.round(seen.far)} px: in ${seen.frames} frames the text left its place on the page by ${Math.round(seen.off)} px at most`);
+
   await size(page, w, large);
   check(await canvas() >= large, `the 3D canvas covers the taller screen (${first} then ${await canvas()} px, screen ${large})`);
   await size(page, 800, 360);

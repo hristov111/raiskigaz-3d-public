@@ -29,6 +29,13 @@
 @property --room{syntax:"<color>";inherits:true;initial-value:#0B0B0D}
 @property --glow{syntax:"<color>";inherits:true;initial-value:#F0A848}
 
+/* The height of the screen, as page.ts holds it: --sv is a hundredth of the height with the address bar showing, --lv
+   the full height without it. Never use vh, svh, lvh or dvh in a rule, and never ask for a height in a media query
+   that a folding address bar can cross: in iPhone browsers other than Safari those follow the bar while the visitor
+   scrolls, and every chapter above the reader changes height, which throws the text up and down the screen. */
+:root{--sv:1vh;--lv:100vh}
+@supports (height:1svh){:root{--sv:1svh;--lv:100lvh}}
+
 :root{
   --night:#0E1015;
   --paper:#F1EFEA;
@@ -75,12 +82,12 @@ sub{font-size:.68em;line-height:0}
 .room{position:fixed;inset:0;z-index:0;background:var(--room);pointer-events:none;overflow:hidden;transition:background-color .7s linear}
 /* the light behind a bottle rests while no bottle floats alone (page.ts sets .lit) */
 .room:not(.lit) :is(.room-glow,.room-shadow){animation-play-state:paused}
-.room-glow{transition:--glow .7s linear;position:absolute;left:50%;top:40%;width:min(84vh,96vw);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 82%,transparent),color-mix(in srgb,var(--glow) 34%,transparent) 46%,transparent 74%);opacity:calc(var(--presence) * .92);animation:breathe 3.4s ease-in-out infinite}
-.room-shadow{position:absolute;left:50%;top:67.5%;width:min(36vh,44vw);height:3.4vh;translate:-50% 0;background:radial-gradient(closest-side,rgba(0,0,0,.36),transparent);opacity:var(--presence);animation:breathe 3.4s ease-in-out infinite reverse}
+.room-glow{transition:--glow .7s linear;position:absolute;left:50%;top:40%;width:min(calc(var(--sv) * 84),96vw);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 82%,transparent),color-mix(in srgb,var(--glow) 34%,transparent) 46%,transparent 74%);opacity:calc(var(--presence) * .92);animation:breathe 3.4s ease-in-out infinite}
+.room-shadow{position:absolute;left:50%;top:67.5%;width:min(calc(var(--sv) * 36),44vw);height:calc(var(--sv) * 3.4);translate:-50% 0;background:radial-gradient(closest-side,rgba(0,0,0,.36),transparent);opacity:var(--presence);animation:breathe 3.4s ease-in-out infinite reverse}
 .room[data-dark="true"] .room-shadow{opacity:0}
 @keyframes breathe{0%,100%{scale:1}50%{scale:1.09}}
 /* as tall as the screen ever gets, so a phone's folding toolbar never resizes the 3D canvas */
-.stage{position:fixed;top:0;left:0;width:100%;height:100lvh;z-index:1;pointer-events:none}
+.stage{position:fixed;top:0;left:0;width:100%;height:var(--lv);z-index:1;pointer-events:none}
 .stage canvas{display:block}
 
 /* ---------- shared pieces ---------- */
@@ -95,7 +102,7 @@ h2{font-size:clamp(1.75rem,4.4vw,3.4rem)}
 /* Nothing animates where nobody is looking: page.ts marks every section that is off screen */
 .off,.off *,.off ::before,.off ::after{animation-play-state:paused!important}
 /* The lower sections are laid out and painted in a quiet moment after the page has loaded, not with the first screen */
-html:not(.settled) :is(.quote,.faq,.footer){content-visibility:auto;contain-intrinsic-size:auto 100svh}
+html:not(.settled) :is(.quote,.faq,.footer){content-visibility:auto;contain-intrinsic-size:auto calc(var(--sv) * 100)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;background:var(--btn-bg);color:var(--btn-fg);font-family:var(--mono);font-weight:600;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border:0;border-radius:2px;cursor:pointer;transition:translate .16s var(--ease),box-shadow .16s var(--ease)}
 .btn:hover{translate:-3px -3px;box-shadow:5px 5px 0 var(--fg)}
 .btn:active{translate:0 0;box-shadow:0 0 0 var(--fg)}
@@ -127,7 +134,7 @@ html:not(.settled) :is(.quote,.faq,.footer){content-visibility:auto;contain-intr
 .bar-menu[open] .burger::before{translate:0 0;rotate:45deg}
 .bar-menu[open] .burger::after{translate:0 0;rotate:-45deg}
 .bar-menu summary::-webkit-details-marker{display:none}
-.bar-menu nav{position:absolute;left:0;right:0;top:var(--bar-h);max-height:calc(100svh - var(--bar-h));overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:8px var(--pad) 20px;background:var(--room);border-bottom:1px solid color-mix(in srgb,var(--fg) 16%,transparent)}
+.bar-menu nav{position:absolute;left:0;right:0;top:var(--bar-h);max-height:calc(calc(var(--sv) * 100) - var(--bar-h));overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:8px var(--pad) 20px;background:var(--room);border-bottom:1px solid color-mix(in srgb,var(--fg) 16%,transparent)}
 .bar-menu:not([open]) nav{display:none}
 .bar-menu nav a{min-height:52px;display:flex;align-items:center;font-size:1rem;border-bottom:1px solid color-mix(in srgb,var(--fg) 12%,transparent)}
 
@@ -144,14 +151,14 @@ html:not(.settled) :is(.quote,.faq,.footer){content-visibility:auto;contain-intr
 @font-face{font-family:"Caveat";src:url("../assets/fonts/caveat-notes-latin.woff2") format("woff2");font-weight:700;font-display:swap;unicode-range:U+0020-007E}
 @font-face{font-family:"Caveat";src:url("../assets/fonts/caveat-notes-cyrillic.woff2") format("woff2");font-weight:700;font-display:swap;unicode-range:U+0400-04FF}
 .hero{position:relative;--h:0;--mx:0;--my:0;--pink:#FF2E93;--lime:#C6E820;--cyan:#18D6FF;--fg:#F4F1EA;--muted:#B9B6AE;--glow:var(--pink);--plate-bg:var(--lamp);--plate-fg:var(--ink);--btn-bg:var(--lamp);--btn-fg:var(--ink);color:var(--fg)}
-.hero-pin{position:relative;min-height:100svh;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(clamp(170px,30svh,340px),1fr) auto;grid-template-areas:"top top" "s1 s2" "bottom bottom";padding:calc(var(--bar-h) + clamp(10px,2vh,26px)) var(--pad) clamp(14px,2.4vh,28px)}
+.hero-pin{position:relative;min-height:calc(var(--sv) * 100);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(clamp(170px,calc(var(--sv) * 30),340px),1fr) auto;grid-template-areas:"top top" "s1 s2" "bottom bottom";padding:calc(var(--bar-h) + clamp(10px,calc(var(--sv) * 2),26px)) var(--pad) clamp(14px,calc(var(--sv) * 2.4),28px)}
 .hero-wall{position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .62 -.27'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E") 0 0/200px 200px,linear-gradient(92deg,transparent 0 31%,rgba(255,255,255,.022) 31% 31.3%,transparent 31.3% 68%,rgba(255,255,255,.018) 68% 68.2%,transparent 68.2%),radial-gradient(58% 48% at 80% 38%,rgba(255,255,255,.055),transparent 70%),radial-gradient(42% 36% at 10% 90%,rgba(255,255,255,.04),transparent 70%),radial-gradient(120% 95% at 50% 42%,transparent 52%,rgba(0,0,0,.6))}
 .hero-top,.hero-bottom{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
 /* the text sits above the paint, doodles and money, which are all drawn after it */
 .hero-top{grid-area:top;z-index:1}
 .hero-bottom{grid-area:bottom;z-index:1}
 h1{margin-top:.5rem;line-height:.86;letter-spacing:-.04em;text-wrap:wrap}
-.h1-big{display:block;font-size:min(16.4vw,8.6svh);text-transform:uppercase;white-space:nowrap}
+.h1-big{display:block;font-size:min(16.4vw,calc(var(--sv) * 8.6));text-transform:uppercase;white-space:nowrap}
 /* each word rises out of its own slot; the padding keeps the letters' edges inside the slot */
 .mask{display:block;width:max-content;overflow:hidden;padding:.09em .07em .1em;margin:-.09em -.07em -.1em}
 .mask>span{display:inline-block;animation:rise .95s cubic-bezier(.16,1,.3,1) .08s backwards}
@@ -160,7 +167,7 @@ h1{margin-top:.5rem;line-height:.86;letter-spacing:-.04em;text-wrap:wrap}
 .h1-out{-webkit-text-fill-color:transparent;-webkit-text-stroke:.024em var(--fg)}
 .h1-under{display:block;width:3.5em;height:.235em;margin:.02em 0 0 .02em;overflow:visible;fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
 /* the plate is a torn strip of tape */
-h1 .plate{display:inline-block;white-space:nowrap;margin-top:.55em;padding:.22em .8em .28em .7em;font-size:min(5.5vw,3.6svh);letter-spacing:-.01em;line-height:1.1;rotate:-2.6deg;transform-origin:0 50%;background:linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px) 0 0/11px 100%,var(--plate-bg);clip-path:polygon(1.6% 0,100% 0,98.6% 16%,100% 30%,98.4% 46%,99.8% 60%,98.5% 76%,100% 100%,0 100%,1.5% 84%,.2% 70%,1.8% 54%,.3% 40%,1.6% 24%,0 10%);animation:wipe .6s cubic-bezier(.2,.9,.2,1) .38s backwards}
+h1 .plate{display:inline-block;white-space:nowrap;margin-top:.55em;padding:.22em .8em .28em .7em;font-size:min(5.5vw,calc(var(--sv) * 3.6));letter-spacing:-.01em;line-height:1.1;rotate:-2.6deg;transform-origin:0 50%;background:linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px) 0 0/11px 100%,var(--plate-bg);clip-path:polygon(1.6% 0,100% 0,98.6% 16%,100% 30%,98.4% 46%,99.8% 60%,98.5% 76%,100% 100%,0 100%,1.5% 84%,.2% 70%,1.8% 54%,.3% 40%,1.6% 24%,0 10%);animation:wipe .6s cubic-bezier(.2,.9,.2,1) .38s backwards}
 .hero-top .tag{color:var(--fg);animation:fade-up .7s var(--ease) backwards}
 .hero-line{margin-top:1rem;font-size:clamp(1rem,1.25vw,1.2rem);max-width:30rem;animation:fade-up .8s var(--ease) .5s backwards}
 .hero-cta{display:flex;flex-wrap:wrap;gap:12px;animation:fade-up .8s var(--ease) .62s backwards}
@@ -202,7 +209,7 @@ html.hero-landed .hero-stage2 .hero-spray{animation-delay:.26s,.8s}
 .hero-still2{filter:drop-shadow(0 0 22px rgba(24,214,255,.35))}
 
 /* tape with running words (page.ts moves every .marquee and speeds it up with the scroll) */
-.tape{position:absolute;height:clamp(26px,3.8svh,38px);display:flex;align-items:center;overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,rgba(0,0,0,.06) 0 1px,transparent 1px) 0 0/9px 100%,var(--lamp);color:var(--ink);font-family:var(--mono);font-weight:600;font-size:clamp(.66rem,1.55svh,.84rem);letter-spacing:.09em;text-transform:uppercase;box-shadow:0 3px 0 rgba(0,0,0,.45)}
+.tape{position:absolute;height:clamp(26px,calc(var(--sv) * 3.8),38px);display:flex;align-items:center;overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,rgba(0,0,0,.06) 0 1px,transparent 1px) 0 0/9px 100%,var(--lamp);color:var(--ink);font-family:var(--mono);font-weight:600;font-size:clamp(.66rem,calc(var(--sv) * 1.55),.84rem);letter-spacing:.09em;text-transform:uppercase;box-shadow:0 3px 0 rgba(0,0,0,.45)}
 .tape span::before{content:attr(data-t)}
 /* behind both bottles, right across the screen */
 .tape-a{left:-50vw;width:300vw;bottom:8.5%;rotate:-1.6deg;transform-origin:33.3% 50%;animation:fade-up .6s var(--ease) .7s backwards}
@@ -224,7 +231,7 @@ html.js .hero-front{display:block;position:absolute;inset:0;z-index:2;pointer-ev
 .bill-eur svg{stroke:var(--fg)}
 .bill-coin{width:calc(clamp(22px,2.7vw,40px) * var(--s))}
 .bill-coin svg{stroke:var(--lamp);stroke-width:7}
-@keyframes fall{from{translate:0 calc(-1 * var(--y) - 16svh)}to{translate:0 calc(106svh - var(--y))}}
+@keyframes fall{from{translate:0 calc(-1 * var(--y) - calc(var(--sv) * 16))}to{translate:0 calc(calc(var(--sv) * 106) - var(--y))}}
 @keyframes flutter{from{transform:rotateX(-62deg) rotateZ(-12deg)}to{transform:rotateX(62deg) rotateZ(14deg)}}
 
 /* marker doodles: one tall box centred on the bottle. Three shaken copies of every line take turns, so the lines boil */
@@ -265,13 +272,13 @@ html.has-spun .hero-hint{opacity:0;scale:.7}
 /* wide screens: a bottle's box down each side from the bar to the bottom of the screen, the text centred between
    them, and type wide enough that the bottles stand in front of its first and last letters */
 @media (min-width:900px) and (min-aspect-ratio:11/10){
-  .hero-pin{--foot:clamp(52px,9svh,92px);grid-template-columns:minmax(0,26%) minmax(0,1fr) minmax(0,26%);grid-template-rows:1fr auto auto 1.1fr;grid-template-areas:"s1 . s2" "s1 top s2" "s1 bottom s2" "s1 . s2";padding-left:0;padding-right:0;padding-bottom:var(--foot)}
+  .hero-pin{--foot:clamp(52px,calc(var(--sv) * 9),92px);grid-template-columns:minmax(0,26%) minmax(0,1fr) minmax(0,26%);grid-template-rows:1fr auto auto 1.1fr;grid-template-areas:"s1 . s2" "s1 top s2" "s1 bottom s2" "s1 . s2";padding-left:0;padding-right:0;padding-bottom:var(--foot)}
   .hero-top,.hero-bottom{align-items:center;text-align:center}
-  .hero-bottom{margin-top:clamp(16px,3vh,32px)}
-  .hero-stage{margin:calc(clamp(10px,2vh,26px) * -1) 0 calc(var(--foot) * -1)}
+  .hero-bottom{margin-top:clamp(16px,calc(var(--sv) * 3),32px)}
+  .hero-stage{margin:calc(clamp(10px,calc(var(--sv) * 2),26px) * -1) 0 calc(var(--foot) * -1)}
   /* as wide as the gap between the bottles and a little more, unless the screen is too low for two such lines and everything under them */
-  .h1-big{display:flex;flex-direction:column;align-items:center;font-size:clamp(2.6rem,min(10vw,(100svh - 500px) / 1.75),14rem)}
-  h1 .plate{font-size:clamp(1.2rem,min(2.9vw,5svh),3.1rem);transform-origin:50% 50%}
+  .h1-big{display:flex;flex-direction:column;align-items:center;font-size:clamp(2.6rem,min(10vw,(calc(var(--sv) * 100) - 500px) / 1.75),14rem)}
+  h1 .plate{font-size:clamp(1.2rem,min(2.9vw,calc(var(--sv) * 5)),3.1rem);transform-origin:50% 50%}
   .hero-line{margin-top:1.3rem}
   .hero-cta,.facts{justify-content:center}
   .hero-cta .btn{padding:0 34px}
@@ -344,7 +351,7 @@ html:not(.js) .travel{background:var(--night);--room:var(--night)}
 .line>span{display:inline-block;translate:0 calc(clamp(0,(var(--d) - var(--w)) * 7,1) * 115%)}
 .rise{opacity:calc(1 - clamp(0,(var(--d) - var(--w)) * 7,1));translate:0 calc(clamp(0,(var(--d) - var(--w)) * 7,1) * 26px)}
 .wholesale-text{margin-top:.9rem;font-size:1.125rem;max-width:26rem}
-.terms{align-self:stretch;margin:clamp(20px,3.6vh,34px) 0}
+.terms{align-self:stretch;margin:clamp(20px,calc(var(--sv) * 3.6),34px) 0}
 .terms li{display:grid;grid-template-columns:6px minmax(6.4rem,auto) 1fr;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid rgba(241,239,234,.26);opacity:calc(1 - clamp(0,(var(--d) - var(--w)) * 7,1));translate:calc(clamp(0,(var(--d) - var(--w)) * 7,1) * -44px) 0}
 .terms li::before{content:"";align-self:stretch;background:var(--chip);border-radius:1px}
 .terms b{font-weight:700;font-size:clamp(1.5rem,2.3vw,2.1rem);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -415,18 +422,18 @@ html.js .sheet-phone.in .digit{translate:0 0}
    Both use the same boxes: .hero-bottle, .travel-stage and .wholesale-visual mark where a bottle or the pallet
    goes; the 3D stage reads those boxes and draws there, the frame canvas simply sits in its box.
    With neither class (no JavaScript, reduced motion) the page is plain stills. */
-html:is(.is-3d,.scrub){--stage-h:clamp(150px,calc(100svh - var(--bar-h) - 21.5rem),56svh)}
+html:is(.is-3d,.scrub){--stage-h:clamp(150px,calc(calc(var(--sv) * 100) - var(--bar-h) - 21.5rem),calc(var(--sv) * 56))}
 html:is(.is-3d,.scrub) .travel-stage{display:block;position:sticky;top:var(--bar-h);height:var(--stage-h);margin-bottom:calc(var(--stage-h) * -1);z-index:1;pointer-events:none}
 html.scrub .travel-stage canvas{position:absolute;left:50%;top:52%;height:90%;width:auto;translate:-50% -50%;opacity:var(--so)}
 html.is-3d .travel-stage canvas{display:none}
-html:is(.is-3d,.scrub) .chapter{height:150svh;padding-top:0;padding-bottom:0}
+html:is(.is-3d,.scrub) .chapter{height:calc(var(--sv) * 150);padding-top:0;padding-bottom:0}
 html:is(.is-3d,.scrub) .chapter-still{display:none}
 html:is(.is-3d,.scrub) .chapter-copy{position:sticky;top:calc(var(--bar-h) + var(--stage-h));opacity:var(--o)}
 /* the text and the big number of the chapters near the screen move on layers of their own, so a scroll repaints nothing */
 html:is(.is-3d,.scrub) .chapter.near :is(.chapter-copy,.ghost){will-change:transform,opacity}
 html:is(.is-3d,.scrub) .room-glow{top:calc(var(--bar-h) + var(--stage-h) * .52);width:min(var(--stage-h) * 1.5,96vw)}
 html:is(.is-3d,.scrub) .room-shadow{top:calc(var(--bar-h) + var(--stage-h) * .93)}
-html:is(.is-3d,.scrub) .ghost{display:block;position:sticky;top:calc(var(--bar-h) + 6svh);height:0;font-weight:700;font-size:min(42vw,70svh);line-height:.8;letter-spacing:-.07em;white-space:nowrap;color:color-mix(in srgb,var(--fg) 9%,transparent);translate:calc((.5 - var(--p)) * 36vw) 0;opacity:var(--o);pointer-events:none}
+html:is(.is-3d,.scrub) .ghost{display:block;position:sticky;top:calc(var(--bar-h) + calc(var(--sv) * 6));height:0;font-weight:700;font-size:min(42vw,calc(var(--sv) * 70));line-height:.8;letter-spacing:-.07em;white-space:nowrap;color:color-mix(in srgb,var(--fg) 9%,transparent);translate:calc((.5 - var(--p)) * 36vw) 0;opacity:var(--o);pointer-events:none}
 
 /* the 3D stage: the stills hold the place until the models have loaded, then step aside */
 html.stage-ready .hero-bottle,html.stage-ready .hero-still2,html.stage-ready .wholesale-visual img{visibility:hidden}
@@ -442,45 +449,41 @@ html.stage-ready .hero-flood{background-image:url("/img/spray-flood.webp")}
 html.is-3d .hero-flood{display:block;will-change:transform;scale:calc(var(--k) * var(--k) * 11);opacity:clamp(0,calc((.8 - var(--h)) * 6),1)}
 html.is-3d .hero-wall,html.is-3d .cash{opacity:calc(1 - var(--h) * 4)}
 html.is-3d .hero-front{opacity:calc(1 - var(--h) * 6);translate:calc(var(--h) * 140px) 0}
-/* the first screen pins for the release only where it fits the screen whole */
-@media (min-height:700px),(min-width:900px) and (min-height:640px){
-  html.is-3d .hero{height:190svh}
-  html.is-3d .hero-pin{position:sticky;top:0;height:100svh;min-height:0}
-  html.is-3d .hero-front{position:sticky;inset:auto;top:0;height:100svh;margin-top:-100svh}
-}
+/* the first screen pins for the release only where it fits the screen whole (page.ts sets .pin-hero) */
+html.is-3d.pin-hero .hero{height:calc(var(--sv) * 190)}
+html.is-3d.pin-hero .hero-pin{position:sticky;top:0;height:calc(var(--sv) * 100);min-height:0}
+html.is-3d.pin-hero .hero-front{position:sticky;inset:auto;top:0;height:calc(var(--sv) * 100);margin-top:calc(var(--sv) * -100)}
 /* wholesale, flowing: the pallet is drawn in the picture's box and scrolls with the page */
 html.is-3d .wholesale{z-index:auto;background:none}
-html.is-3d .wholesale-visual{height:clamp(240px,78vw,56svh);margin-bottom:clamp(8px,3vw,28px)}
+html.is-3d .wholesale-visual{height:clamp(240px,78vw,calc(var(--sv) * 56));margin-bottom:clamp(8px,3vw,28px)}
 html.is-3d .wholesale-visual img{height:100%;object-fit:contain}
 
-/* wholesale on a wide screen: pinned, text left, pallet right */
-@media (min-width:900px) and (min-height:640px) and (min-aspect-ratio:1/1){
-  html.is-3d .wholesale{height:190svh;padding-top:0;padding-bottom:0}
-  html.is-3d .wholesale-visual{display:none}
-  html.is-3d .ws-back{position:sticky;inset:auto;top:0;height:100svh;margin:0 calc(var(--pad) * -1) -100svh;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
-  html.is-3d .ws-aurora{position:static;height:auto;max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none}
-  html.is-3d .ws-aurora i:nth-child(2){right:8vmax;top:auto;bottom:-18vmax}
-  html.is-3d .ws-word-b{display:block}
-  html.is-3d .ws-word{-webkit-mask-image:linear-gradient(90deg,transparent 34%,#000 56%);mask-image:linear-gradient(90deg,transparent 34%,#000 56%)}
-  html.is-3d .wholesale-copy{position:sticky;top:0;height:100svh;justify-content:center;width:min(36vw,34rem)}
-}
+/* wholesale on a wide screen: pinned, text left, pallet right (page.ts sets .pin-wholesale) */
+html.is-3d.pin-wholesale .wholesale{height:calc(var(--sv) * 190);padding-top:0;padding-bottom:0}
+html.is-3d.pin-wholesale .wholesale-visual{display:none}
+html.is-3d.pin-wholesale .ws-back{position:sticky;inset:auto;top:0;height:calc(var(--sv) * 100);margin:0 calc(var(--pad) * -1) calc(var(--sv) * -100);-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+html.is-3d.pin-wholesale .ws-aurora{position:static;height:auto;max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none}
+html.is-3d.pin-wholesale .ws-aurora i:nth-child(2){right:8vmax;top:auto;bottom:-18vmax}
+html.is-3d.pin-wholesale .ws-word-b{display:block}
+html.is-3d.pin-wholesale .ws-word{-webkit-mask-image:linear-gradient(90deg,transparent 34%,#000 56%);mask-image:linear-gradient(90deg,transparent 34%,#000 56%)}
+html.is-3d.pin-wholesale .wholesale-copy{position:sticky;top:0;height:calc(var(--sv) * 100);justify-content:center;width:min(36vw,34rem)}
 
 /* ---------- short landscape screens: too low to stack, so the bottle stands beside the text ---------- */
 @media (max-height:520px) and (orientation:landscape){
   .hero-pin{grid-template-columns:minmax(0,20%) 1fr minmax(0,20%);grid-template-rows:auto auto;grid-template-areas:"s1 top s2" "s1 bottom s2";align-content:center;column-gap:clamp(8px,2vw,20px);padding-top:calc(var(--bar-h) + 8px);padding-bottom:10px}
   .hero-bottom{margin-top:12px}
-  .hero-stage{margin:0;height:calc(100svh - var(--bar-h) - 18px);align-self:start}
-  .h1-big{font-size:min(5.6vw,13.5svh)}
+  .hero-stage{margin:0;height:calc(calc(var(--sv) * 100) - var(--bar-h) - 18px);align-self:start}
+  .h1-big{font-size:min(5.6vw,calc(var(--sv) * 13.5))}
   .mask{display:inline-block}
   .h1-under{display:none}
-  h1 .plate{font-size:min(3.1vw,7.2svh);margin-top:.45em}
+  h1 .plate{font-size:min(3.1vw,calc(var(--sv) * 7.2));margin-top:.45em}
   .hero-line{margin-top:.7rem;font-size:.95rem}
   .hero-cta{gap:8px}
   .hero-cta .btn{min-height:44px;flex:0 1 auto;padding:0 14px;font-size:.74rem;letter-spacing:.04em}
   .facts{margin-top:12px;font-size:.6rem}
   .roomy,.tape-b,.tape-c{display:none}
   .hero-hint{display:none!important}
-  html:is(.is-3d,.scrub){--stage-h:calc(100svh - var(--bar-h))}
+  html:is(.is-3d,.scrub){--stage-h:calc(calc(var(--sv) * 100) - var(--bar-h))}
   html:is(.is-3d,.scrub) .travel-stage{width:36%}
   html:is(.is-3d,.scrub) .chapter-copy{top:calc(var(--bar-h) + 8px);margin-left:38%;width:60%;max-width:none;align-items:flex-start;text-align:left}
   html:is(.is-3d,.scrub) .chapter h2{font-size:clamp(1.3rem,3.6vw,1.9rem)}
@@ -491,7 +494,7 @@ html.is-3d .wholesale-visual img{height:100%;object-fit:contain}
   html:is(.is-3d,.scrub) .room-glow{left:18%;width:min(var(--stage-h) * 1.3,40vw)}
   html:is(.is-3d,.scrub) .room-shadow{left:18%}
   html:is(.is-3d,.scrub) .ghost{font-size:30vw}
-  html.is-3d .wholesale-visual{height:calc(100svh - var(--bar-h) - 16px)}
+  html.is-3d .wholesale-visual{height:calc(calc(var(--sv) * 100) - var(--bar-h) - 16px)}
 }
 
 /* ---------- small screens ---------- */

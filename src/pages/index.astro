@@ -60,7 +60,7 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
             <symbol id="coin" viewBox="0 0 100 100"><path class="paper" d={COIN_EDGE} />{COIN_LINES.map((d) => <path d={d} />)}</symbol>
           </svg>
           {cash.map((c) => (
-            <span class={`bill bill-${c.k}`} style={`--x:${c.x}%;--y:${c.y}svh;--t:${c.t}s;--d:${c.d}s;--s:${c.s};--r:${c.r}deg`}>
+            <span class={`bill bill-${c.k}`} style={`--x:${c.x}%;--y:calc(var(--sv) * ${c.y});--t:${c.t}s;--d:${c.d}s;--s:${c.s};--r:${c.r}deg`}>
               <svg viewBox={c.k === 'coin' ? '0 0 100 100' : '0 0 200 100'}><use href={c.k === 'coin' ? '#coin' : `#note-${c.k}`} /></svg>
             </span>
           ))}

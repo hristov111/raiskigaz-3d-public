@@ -133,6 +133,13 @@ Rules the page follows; `PERFORMANCE-AUDIT.md` has the measurements behind them.
   section restyles everything in it on every frame.
 - **Room colours go where they are read:** `paintRoom()` sets them on the fixed `.room` layer and on the travel
   section. Each chapter gets its own text colours once at start; the other sections have theirs in the stylesheet.
+- **The height of the screen is held still.** `holdHeight()` in `page.ts` reads it once and gives it to the stylesheet
+  in pixels: `--sv`, a hundredth of the height with the address bar showing, and `--lv`, the full height. It is read
+  again when the width changes, when the height changes by more than a bar's worth, or at the top of the page. Safari
+  and Chrome on Android keep `svh` still by themselves; other iPhone browsers and those inside apps may not, and
+  iPhones before iOS 27 do not hold the reader's place when something above changes height. Before this, one fold of
+  the bar moved a chapter's text by up to 674 px. `.pin-hero` and `.pin-wholesale` on `<html>` replace the media
+  queries that asked for a height, for the same reason.
 - **Nothing animates off screen.** An IntersectionObserver marks sections `.off`, which pauses every animation in
   them; the light behind a bottle pauses unless `.room.lit`; a released first screen pauses its own.
 - **Only transform and opacity animate continuously.** No growing box-shadows, no filters on moving layers, no

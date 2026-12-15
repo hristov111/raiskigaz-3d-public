@@ -141,6 +141,7 @@ Then, depending on what you touched:
 |---|---|
 | Any animation, layout or colour | `npx -y pnpm@10 test:anim` (442 checks on 19 screen setups, expect 0 failures) |
 | Anything in `src/stage/`, `page.ts`, or a CSS animation | `npx -y pnpm@10 test:perf` and compare with `PERFORMANCE-AUDIT.md` |
+| The height or position of anything, or a media query | `npx -y pnpm@10 test:phone` (the text must not move when a phone's address bar folds) |
 | A dependency, a label, a font, an image on the first screen | `npx -y pnpm@10 test:weight` (budget: first screen under 700 KB, 3D bottles within 3 s on slow 4G) |
 | CSS effects such as masks, filters, blend modes | `npx -y pnpm@10 test:firefox` and `npx -y pnpm@10 test:brave` |
 | The first screen | `PREVIEW_URL=http://127.0.0.1:4322/ node tests/hero-shots.mjs`, then look at the pictures |
@@ -244,6 +245,10 @@ one usually costs frames on a phone. The reasons are in `docs/ARCHITECTURE.md` (
 5. Anything new in the 3D scene must be created inside `setUp()` in `stage.ts`, before the warm-up frame, so the
    graphics card does not meet it for the first time on the frame that shows it.
 6. No new download on the first screen without measuring it (`test:weight`). No new dependency in `src/stage/`.
+7. Screen heights come from `--sv` (a hundredth of the height) and `--lv` (the full height), which `page.ts` holds
+   still while a phone's address bar folds. Never write `vh`, `svh`, `lvh` or `dvh` in a rule, and never ask for a
+   height in a media query the bar can cross: use `.pin-hero` and `.pin-wholesale`. Otherwise the text jumps
+   hundreds of pixels during a scroll in iPhone browsers other than Safari.
 
 ## 8. Things that will trip you
 

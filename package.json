@@ -12,6 +12,7 @@
     "test:local": "PREVIEW_URL=http://127.0.0.1:4321/ playwright test --project=chromium",
     "test:anim": "PREVIEW_URL=http://127.0.0.1:4322/ node tests/animation-audit.mjs",
     "test:perf": "PREVIEW_URL=http://127.0.0.1:4322/ node tests/perf-profile.mjs",
+    "test:phone": "node tests/phone-scroll.mjs",
     "test:firefox": "PREVIEW_URL=http://127.0.0.1:4322/ node tests/firefox-check.mjs",
     "test:brave": "BROWSERS=brave PREVIEW_URL=http://127.0.0.1:4322/ playwright test --project=brave",
     "test:weight": "PREVIEW_URL=http://127.0.0.1:4322/ node tests/weight.mjs",

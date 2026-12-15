@@ -64,7 +64,48 @@ let holdPx = 0;
 const warmed: HTMLImageElement[] = [];
 let heroPinned = false;
 let wsSide = false;
+/* ---------- the height of the screen, held still ---------- */
+// A phone's address bar folds away and comes back while the page scrolls. Safari and Chrome on Android keep svh and
+// lvh still through that; other iPhone browsers and the ones inside apps do not, and iPhones before iOS 27 do not
+// hold the reader's place either. Every chapter's height comes from the screen's, so there each fold of the bar
+// threw the text hundreds of pixels up or down. The height is therefore read once, given to the stylesheet in
+// pixels (--sv, --lv), and read again only when the screen itself changes: turned, resized, or split.
+const touch = navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches;
+const BAR_FOLD = 160;   // px: more than any browser's bars take up
+const held = { w: 0, small: 0, large: 0 };
+const ruler = document.createElement('div');
+ruler.style.cssText = 'position:absolute;top:0;left:0;width:1px;visibility:hidden;pointer-events:none';
+function tall(unit: 's' | 'l') {
+  ruler.style.height = CSS.supports('height', '1svh') ? `100${unit}vh` : '100vh';
+  return ruler.getBoundingClientRect().height || window.innerHeight;
+}
+function holdHeight() {
+  const w = root.clientWidth;   // not innerWidth, which a pinch zoom changes
+  document.body.append(ruler);
+  const small = tall('s');
+  let large = Math.max(small, tall('l'));
+  ruler.remove();
+  const turned = !touch || w !== held.w || Math.abs(small - held.small) > BAR_FOLD;
+  // at the very top the bar is out, so a smaller height there is the true one (the page was opened with it folded)
+  if (turned || (small < held.small && window.scrollY < 4)) {
+    if (small !== held.small) root.style.setProperty('--sv', `${small / 100}px`);
+    held.w = w; held.small = small;
+    if (turned) held.large = 0;
+    const wide = window.matchMedia('(min-width: 900px)').matches;
+    root.classList.toggle('pin-hero', small >= 700 || (wide && small >= 640));
+    root.classList.toggle('pin-wholesale', wide && small >= 640 && w >= small);
+  }
+  // the 3D canvas is as tall as the screen can get, so the bar never resizes it. Where the browser does not say how
+  // tall that is, the phone's own screen does, within the height its bars could free
+  if (touch) {
+    const side = w > held.small ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    large = Math.max(large, Math.min(side, held.small + BAR_FOLD));
+  }
+  if (large > held.large) { held.large = large; root.style.setProperty('--lv', `${large}px`); }
+}
+
 function setMode() {
+  holdHeight();
   // live 3D wherever WebGL2 exists, at any screen size; bottle frames on a canvas where it does not
   S.stage = motionOk && webgl2;
   scrubbing = motionOk && !webgl2;
@@ -437,7 +478,7 @@ if (!motionOk) {
   if (document.readyState === 'complete') soon(); else window.addEventListener('load', soon, { once: true });
 }
 window.addEventListener('scroll', schedule, { passive: true });
-window.addEventListener('resize', () => { layout(); schedule(); });
+window.addEventListener('resize', () => { holdHeight(); layout(); schedule(); });
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 window.addEventListener('pointermove', (e) => {
   S.px = (e.clientX / window.innerWidth) * 2 - 1;

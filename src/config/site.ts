@@ -92,12 +92,12 @@ export const products: Product[] = [
     img: 'ew2000.webp', imgW: 700, imgH: 980, r: 0.6, h: 3.46,
     room: { room: MARIGOLD, fg: INK, muted: '#5A4708', glow: '#12A65A', plateBg: INK, plateFg: MARIGOLD, btnBg: INK, btnFg: PAPER, dark: false },
     props: { kind: 'leaves', colors: ['#12A65A', '#187A46', '#1C3AA0', '#EC961C', '#D0345A', '#129696'] },
-  prices: [{ qty: 1, eur: 70 }, { qty: 2, eur: 130 }, { qty: 3, eur: 200 }]
+  prices: [{ qty: 1, eur: 70 }, { qty: 2, eur: 130 }, { qty: 3, eur: 180 }]
   },
   {
     id: 'carbon1400', name: 'Carbon Whip 1400G', net: '1400 g', ghost: '1400',
     claim: ['Златната среда.', '1400 грама.'],
-    text: 'Златната среда. Не тежи в ръката и не свършва на втория сифон.',
+    text: 'Не тежи в ръката и не свършва на втория сифон.',
     img: 'carbon1400.webp', imgW: 700, imgH: 980, r: 0.48, h: 3.57,
     room: { room: '#E3E0D9', fg: INK, muted: '#5E5B55', glow: '#F26A1B', plateBg: '#F26A1B', plateFg: INK, btnBg: INK, btnFg: PAPER, dark: false },
     props: { kind: 'shards', colors: ['#1B1B1E', '#2C2C31', '#F26A1B', '#3A3A40', '#F0A020'] },
@@ -110,7 +110,7 @@ export const products: Product[] = [
     img: 'ew670.webp', imgW: 700, imgH: 980, r: 0.4, h: 2.67,
     room: { room: '#F2789A', fg: INK, muted: '#5B1830', glow: '#6C3BD6', plateBg: INK, plateFg: '#F2789A', btnBg: INK, btnFg: PAPER, dark: false },
     props: { kind: 'leaves', colors: ['#6C3BD6', '#54309A', '#F0C42C', '#129696', '#1C3AA0', '#26A862'] },
-  prices: [{ qty: 1, eur: 30 }, { qty: 2, eur: 50 }, { qty: 3, eur: 75 }, { qty: 4, eur: 90 }, { qty: 5, eur: 110 }, { qty: 6, eur: 125 }]
+  prices: [{ qty: 1, eur: 30 }, { qty: 2, eur: 50 }, { qty: 3, eur: 70 }, { qty: 4, eur: 90 }, { qty: 5, eur: 110 }, { qty: 6, eur: 125 }]
   },
   {
     id: 'hyper640', name: 'Hyper Whip 640G', net: '640 g', volume: '1 L', ghost: '640',

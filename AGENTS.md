@@ -24,6 +24,16 @@ point the other way: say what the rule is and offer something that fits it.
 
 ### The site sells to companies only
 
+> **Update 17.12.2026 — direction changed; follow aloha12Boing's version.** The owner reversed the
+> company-only decision. The site now sells as a private individual (`legalForm: 'физическо лице'` in
+> `src/config/site.ts`), carries a retail price ladder at `/ceni/`, and has the trust/contact pages aloha
+> added (merged as PR #1 on the public repo, which is now the canonical repo). Treat aloha's content as the
+> source of truth. The blanket "no retail prices / no sales to individuals" wording below is superseded.
+> Still in force and not reopened: no balloons, no party/nightlife imagery, no people on the first screen, and
+> the home page above the fold stays careful — the `content: company-only supplier` test in
+> `tests/site.spec.ts` is kept on purpose, because prices live on `/ceni/`, not on the home page. Going live
+> still needs the owner's lawyer sign-off; nothing here is legal advice.
+
 Nitrous oxide is a food additive that is also inhaled as a drug, and selling it to individuals for that is
 restricted. The owner agreed on 10.12.2026 that this is a company-only supplier site. That means:
 

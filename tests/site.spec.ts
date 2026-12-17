@@ -383,7 +383,8 @@ test.describe('price ladder', () => {
     await expect(rows.first().locator('b')).toHaveText('1');
     await expect(rows.first()).toContainText('70 €');
     await expect(rows.nth(1)).toContainText('65 €/бр');
-    await expect(rows.nth(1)).toContainText('най-изгодно');
+    await expect(rows.nth(2)).toContainText('60 €/бр');
+    await expect(rows.nth(2)).toContainText('най-изгодно');
     await expect(panel).toContainText('Банско — с уговорка');
   });
 

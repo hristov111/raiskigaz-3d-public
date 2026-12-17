@@ -97,7 +97,7 @@ export const products: Product[] = [
   {
     id: 'carbon1400', name: 'Carbon Whip 1400G', net: '1400 g', ghost: '1400',
     claim: ['Златната среда.', '1400 грама.'],
-    text: 'Златната среда. Не тежи в ръката и не свършва на втория сифон.',
+    text: 'Не тежи в ръката и не свършва на втория сифон.',
     img: 'carbon1400.webp', imgW: 700, imgH: 980, r: 0.48, h: 3.57,
     room: { room: '#E3E0D9', fg: INK, muted: '#5E5B55', glow: '#F26A1B', plateBg: '#F26A1B', plateFg: INK, btnBg: INK, btnFg: PAPER, dark: false },
     props: { kind: 'shards', colors: ['#1B1B1E', '#2C2C31', '#F26A1B', '#3A3A40', '#F0A020'] },

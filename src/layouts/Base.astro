@@ -62,8 +62,8 @@ const schema = {
       openingHoursSpecification: [{
         '@type': 'OpeningHoursSpecification',
         dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-        opens: '09:00',
-        closes: '21:00'
+        opens: site.hours.open,
+        closes: site.hours.close
       }],
       hasOfferCatalog: {
         '@type': 'OfferCatalog',

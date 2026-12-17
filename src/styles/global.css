@@ -810,23 +810,29 @@ html.is-3d.pin-wholesale .wholesale-copy{position:sticky;top:0;height:calc(var(-
 .faq-more a{display:inline-flex;align-items:center;min-height:44px;font-family:var(--mono);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--lamp);text-underline-offset:4px}
 .footer-col a{display:inline-flex;align-items:center;min-height:28px}
 
-/* ---------- 18+ age gate ---------- */
+/* ---------- 18+ age gate (frosted glass over the live site) ---------- */
 html.gated{overflow:hidden}
-.agegate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:#0B0B0D;color:#F4F1EA;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s var(--ease)}
+.agegate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;color:#F4F1EA;opacity:0;visibility:hidden;pointer-events:none;background:radial-gradient(135% 110% at 50% -10%,rgba(255,46,147,.22),transparent 55%),radial-gradient(120% 120% at 50% 120%,rgba(24,214,255,.14),transparent 55%),rgba(8,8,11,.44);transition:opacity .45s var(--ease)}
 .agegate.on{opacity:1;visibility:visible;pointer-events:auto}
 .agegate.agegate-gone{opacity:0;pointer-events:none}
-.agegate::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#2A0517 0 3px,transparent 3.6px) 0 0/18px 18px;opacity:.45;pointer-events:none}
-.agegate-card{position:relative;max-width:30rem;text-align:center}
-.agegate-mark{font-weight:700;font-size:1.5rem;margin-bottom:20px}
+.agegate-card{position:relative;max-width:31rem;padding:clamp(30px,5vw,46px) clamp(24px,5vw,40px);text-align:center;border-radius:22px;background:rgba(18,18,24,.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);animation:gate-in .5s var(--ease) both}
+.agegate-card::before{content:"";position:absolute;inset:-1.5px;border-radius:23px;padding:1.5px;background:conic-gradient(from 0deg,#F7C948,#FF2E93,#18D6FF,#C6E820,#F7C948);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;opacity:.6;animation:gate-spin 8s linear infinite;pointer-events:none}
+.agegate-card::after{content:"";position:absolute;inset:-50px;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(247,201,72,.3),transparent 72%);filter:blur(34px);animation:gate-pulse 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes gate-in{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes gate-spin{to{rotate:360deg}}
+@keyframes gate-pulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+.agegate-mark{position:relative;font-weight:700;font-size:1.4rem;margin-bottom:18px}
 .agegate-mark .plate{background:#F7C948;color:#121212;padding:.08em .4em;border-radius:3px}
-.agegate-badge{width:5rem;height:5rem;margin:0 auto 18px;display:grid;place-items:center;border:3px solid #F7C948;border-radius:50%;font-weight:700;font-size:1.5rem;color:#F7C948;font-variant-numeric:tabular-nums}
-.agegate h2{font-size:clamp(1.8rem,6vw,2.6rem);line-height:1.05;letter-spacing:-.03em}
-.agegate-t{margin-top:12px;color:#B9B6AE;font-size:1.05rem;line-height:1.5}
-.agegate-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
-.agegate-yes,.agegate-no{font:inherit;font-weight:700;line-height:1;cursor:pointer;border-radius:3px;padding:15px 22px;min-height:48px;border:2px solid #F7C948;transition:translate .15s var(--ease)}
-.agegate-yes{background:#F7C948;color:#121212}
-.agegate-no{background:transparent;color:#F4F1EA;border-color:#4A4A4A}
-.agegate-yes:hover{translate:0 -2px}
-.agegate-no:hover{border-color:#F4F1EA}
-.agegate-blocked{margin-top:22px;font-weight:700;color:#FF8A8A;line-height:1.4}
-.agegate-fine{margin-top:18px;font-size:.8rem;color:#7A776F}
+.agegate-badge{position:relative;width:5.4rem;height:5.4rem;margin:0 auto 20px;display:grid;place-items:center;border-radius:50%;font-weight:700;font-size:1.55rem;color:#0B0B0D;background:conic-gradient(from 210deg,#FBD65E,#FFF1C2,#F7C948,#FBD65E);box-shadow:0 0 0 2px rgba(247,201,72,.35),0 0 36px rgba(247,201,72,.6);font-variant-numeric:tabular-nums}
+.agegate h2{position:relative;font-size:clamp(1.9rem,6.5vw,2.8rem);line-height:1.02;letter-spacing:-.03em;color:#F7C948}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){.agegate h2{background:linear-gradient(100deg,#fff 10%,#F7C948 55%,#FF8FC4);-webkit-background-clip:text;background-clip:text;color:transparent}}
+.agegate-t{position:relative;margin-top:12px;color:#D4D1C9;font-size:1.05rem;line-height:1.5}
+.agegate-row{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px}
+.agegate-yes,.agegate-no{font:inherit;font-weight:700;line-height:1;cursor:pointer;border-radius:999px;padding:15px 26px;min-height:50px;border:2px solid transparent;transition:translate .15s var(--ease),box-shadow .2s var(--ease)}
+.agegate-yes{background:linear-gradient(180deg,#FBD65E,#F7C948);color:#121212;box-shadow:0 8px 24px rgba(247,201,72,.4)}
+.agegate-yes:hover{translate:0 -2px;box-shadow:0 12px 34px rgba(247,201,72,.55)}
+.agegate-no{background:rgba(255,255,255,.06);color:#F4F1EA;border-color:rgba(255,255,255,.24)}
+.agegate-no:hover{border-color:#F4F1EA;translate:0 -2px}
+.agegate-blocked{position:relative;margin-top:22px;font-weight:700;color:#FF9AA0;line-height:1.4}
+.agegate-fine{position:relative;margin-top:18px;font-size:.8rem;color:#9A978F}
+@media(max-width:620px){.agegate-card{-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}}

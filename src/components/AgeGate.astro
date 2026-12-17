@@ -26,8 +26,10 @@ import { site } from '../config/site';
     let ok = false;
     try { ok = localStorage.getItem(KEY) === 'yes'; } catch { /* storage blocked: show the gate */ }
     // Skip for automated clients (Playwright/crawlers) so the gate never blocks
-    // the test suite or indexing; real visitors still get it.
-    if (ok || navigator.webdriver) {
+    // the test suite or indexing; real visitors still get it. `?gate` in the URL
+    // forces it on (for previews) even with consent stored or under automation.
+    const forced = new URLSearchParams(location.search).has('gate');
+    if (!forced && (ok || navigator.webdriver)) {
       gate.remove();
     } else {
       const root = document.documentElement;

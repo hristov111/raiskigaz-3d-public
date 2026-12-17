@@ -1,0 +1,407 @@
+---
+import Prose from '../layouts/Prose.astro';
+import { site, products } from '../config/site';
+const base = import.meta.env.BASE_URL;
+
+// Two decimals whenever a figure is fractional, so 42,50 never sits next to 66,67 as 42,5.
+const fmt = (n: number) =>
+  new Intl.NumberFormat('bg-BG', {
+    minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+    maximumFractionDigits: 2
+  }).format(n);
+const money = (n: number) => `${fmt(n)}\u00a0€`;
+
+// Ladders are totals per quantity; the per-bottle figure is derived, never typed.
+const cards = products.map((p) => {
+  const grams = parseInt(p.net, 10);
+  const priced = p.prices
+    .filter((t) => t.eur !== null)
+    .map((t) => ({ qty: t.qty, total: t.eur as number, each: (t.eur as number) / t.qty }));
+  const cheapest = priced.length ? Math.min(...priced.map((t) => t.each)) : null;
+  const talk = p.prices.filter((t) => t.eur === null).map((t) => t.qty);
+  return {
+    ...p,
+    // the net weight is already the heading; keep only the line name
+    line: p.name.replace(/\s*\d+\s*G$/i, ''),
+    priced,
+    best: priced.length > 1 ? cheapest : null,
+    talkFrom: talk.length ? Math.min(...talk) : null,
+    per100: cheapest !== null ? (cheapest / grams) * 100 : null
+  };
+});
+const ladders = cards.filter((c) => c.priced.length);
+const onCall = cards.filter((c) => !c.priced.length);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Цени на бутилки E942',
+  itemListElement: ladders.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'Product',
+      name: `Бутилка ${c.net} E942`,
+      sku: `rz-${c.net.replace(/\D/g, '')}`,
+      brand: { '@type': 'Brand', name: site.brand },
+      offers: {
+        '@type': 'AggregateOffer',
+        priceCurrency: 'EUR',
+        lowPrice: Math.min(...c.priced.map((t) => t.total)),
+        highPrice: Math.max(...c.priced.map((t) => t.total)),
+        offerCount: c.priced.length,
+        priceSpecification: c.priced.map((t) => ({
+          '@type': 'UnitPriceSpecification',
+          price: t.total,
+          priceCurrency: 'EUR',
+          valueAddedTaxIncluded: true,
+          eligibleQuantity: { '@type': 'QuantitativeValue', minValue: t.qty, maxValue: t.qty }
+        }))
+      }
+    }
+  }))
+};
+---
+<Prose
+  title={`Цени на бутилки N2O (E942) — ${site.brand}`}
+  description="Цени в евро с ДДС за бутилки 640, 670, 1400 и 2000 грама, по количество. Доставката в София е включена."
+  eyebrow="Цени"
+  h1="Колко струва"
+  lede="В евро, с ДДС. Доставката в София е включена. Вдясно виждаш колко излиза една бутилка, а жълтият ред е най-евтината."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(schema)} />
+
+  <div class="pc-grid">
+    {ladders.map((c) => (
+      <article class="pc" style={`--stripe:${c.room.room}`} aria-labelledby={`pc-${c.id}`}>
+        <header class="pc-head">
+          <h2 id={`pc-${c.id}`} class="pc-net">{c.net}</h2>
+          <p class="pc-name">{c.line}{c.volume && <> · съд {c.volume}</>}</p>
+          {c.per100 !== null && <p class="pc-100">от <b>{money(c.per100)}</b> за 100&nbsp;g</p>}
+        </header>
+
+        <table class="pc-tiers">
+          <caption class="sr-only">Цени за {c.net}: общо и за една бутилка</caption>
+          <colgroup><col class="c-q" /><col /><col /></colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Брой</th>
+              <th scope="col">Общо</th>
+              <th scope="col">За бутилка</th>
+            </tr>
+          </thead>
+          <tbody>
+            {c.priced.map((t) => {
+              const best = c.best !== null && t.each === c.best;
+              return (
+                <tr class:list={[best && 'is-best']}>
+                  <th scope="row">{t.qty}&nbsp;бр</th>
+                  <td class="pc-total">{money(t.total)}</td>
+                  <td class="pc-each">{money(t.each)}{best && <span class="sr-only"> (най-ниската цена на бутилка)</span>}</td>
+                </tr>
+              );
+            })}
+            {c.talkFrom !== null && (
+              <tr class="is-talk">
+                <th scope="row">{c.talkFrom}+&nbsp;бр</th>
+                <td colspan="2"><a href={site.phoneHref}>по договаряне</a></td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        <a class="pc-order" href={site.phoneHref}>Поръчай <span class="pc-unit">{c.net}</span><span aria-hidden="true">→</span></a>
+      </article>
+    ))}
+  </div>
+
+  {onCall.map((c) => (
+    <aside class="pc-call" style={`--stripe:${c.room.room}`} aria-labelledby={`pc-${c.id}`}>
+      <div class="pc-call-id">
+        <h2 id={`pc-${c.id}`} class="pc-net">{c.net}</h2>
+        <p class="pc-name">{c.line}{c.volume && <> · съд {c.volume}</>}</p>
+      </div>
+      <p class="pc-call-text">Цената зависи от количеството — казваме я по телефона.</p>
+      <a class="pc-order pc-call-btn" href={site.phoneHref}>Питай за цената<span aria-hidden="true">→</span></a>
+    </aside>
+  ))}
+
+  <h2>Доставка и плащане</h2>
+  <p>
+    За Банско и извън София цената на доставката зависи от количеството. Плащаш в брой при
+    доставката или по банков път и винаги получаваш документ. Кога идваме: <a href={`${base}dostavka/`}>доставка</a>.
+  </p>
+
+  <p class="callout">
+    Цените са за търговци. Частно лице? <a href={`${base}za-targovci/`}>Едно ЕТ и си готов</a>.
+  </p>
+</Prose>
+
+<style>
+  /* `.prose` lives in the layout, so it must be :global or Astro scopes it away */
+
+  /* one column until three fit; then the grid breaks out of the 54rem text measure */
+  .pc-grid {
+    display: grid;
+    gap: 14px;
+    margin: 1.6em 0 14px;
+    align-items: stretch;
+  }
+  @media (min-width: 900px) {
+    .pc-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+  }
+  @media (min-width: 1180px) {
+    .pc-grid {
+      width: min(72rem, calc(100vw - 2 * var(--pad)));
+      margin-inline: calc((100% - min(72rem, calc(100vw - 2 * var(--pad)))) / 2);
+    }
+  }
+
+  .pc,
+  .pc-call {
+    position: relative;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--fg) 5%, var(--room));
+    border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+    overflow: hidden;
+  }
+  .pc {
+    display: flex;
+    flex-direction: column;
+    padding-block: 20px 0;
+  }
+  /* the bottle's chapter colour: a full-width bar, clipped clean by the card radius */
+  .pc::before,
+  .pc-call::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: var(--stripe);
+  }
+
+  .pc-head {
+    margin-bottom: 14px;
+  }
+  :global(.prose) .pc-net {
+    margin: 0;
+    font-size: clamp(1.55rem, 3.4vw, 1.9rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: proportional-nums;
+  }
+  :global(.prose) .pc-name {
+    margin: 2px 0 0;
+    font-size: 0.86rem;
+    line-height: 1.4;
+    color: color-mix(in srgb, var(--fg) 72%, transparent);
+  }
+  /* the one number that compares across bottles, up where the eye lands */
+  :global(.prose) .pc-100 {
+    display: inline-block;
+    margin: 10px 0 0;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: color-mix(in srgb, var(--fg) 82%, transparent);
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
+  }
+  :global(.prose) .pc-100 b {
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(.prose) table.pc-tiers {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    border-collapse: collapse;
+    table-layout: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  /* quantity takes the slack, the two money columns sit together on the right */
+  .pc-tiers col.c-q {
+    width: 100%;
+  }
+  .pc-tiers th,
+  .pc-tiers td {
+    padding: 10px 0;
+  }
+  .pc-tiers th,
+  .pc-tiers td {
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--fg) 11%, transparent);
+    text-align: right;
+    white-space: nowrap;
+    vertical-align: middle;
+    letter-spacing: 0;
+  }
+  .pc-tiers td + td {
+    padding-left: 16px;
+  }
+  .pc-tiers th:first-child {
+    text-align: left;
+  }
+  .pc-tiers tr > :first-child {
+    padding-left: 10px;
+  }
+  .pc-tiers tr > :last-child {
+    padding-right: 10px;
+  }
+  .pc {
+    padding-inline: 6px;
+  }
+  .pc-head {
+    padding-inline: 10px;
+  }
+  .pc-tiers thead th {
+    border-top: 0;
+    padding: 0 0 6px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--fg) 62%, transparent);
+  }
+  .pc-tiers thead th + th {
+    padding-left: 16px;
+  }
+  .pc-tiers tbody th {
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-transform: none;
+    color: var(--fg);
+  }
+  .pc-total {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--fg);
+  }
+  .pc-each {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--fg) 80%, transparent);
+  }
+
+  /* best value: the whole row says it, at the same height as every other row */
+  .pc-tiers tr.is-best > * {
+    background: color-mix(in srgb, var(--lamp) 11%, transparent);
+  }
+  .pc-tiers tr.is-best > :first-child {
+    box-shadow: inset 3px 0 0 var(--lamp);
+  }
+  .pc-tiers tr.is-best .pc-each {
+    color: var(--lamp);
+    font-weight: 800;
+  }
+
+  .pc-tiers tr.is-talk > * {
+    color: color-mix(in srgb, var(--fg) 78%, transparent);
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
+  :global(.prose) .pc-tiers tr.is-talk a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    color: var(--lamp);
+    text-underline-offset: 3px;
+  }
+  .pc-tiers tr.is-talk > * {
+    padding-block: 7px;
+  }
+
+  /* the bottle without a ladder is a call, not an empty card */
+  .pc-call {
+    display: grid;
+    gap: 10px 24px;
+    align-items: center;
+    padding: 18px 16px 16px;
+    margin: 0;
+    background: transparent;
+  }
+  .pc-call::before {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .pc-call {
+      grid-template-columns: auto 1fr auto;
+      padding: 18px 20px 16px;
+    }
+  }
+  @media (min-width: 1180px) {
+    .pc-call {
+      width: min(72rem, calc(100vw - 2 * var(--pad)));
+      margin-inline: calc((100% - min(72rem, calc(100vw - 2 * var(--pad)))) / 2);
+    }
+  }
+  :global(.prose) .pc-call-text {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    max-width: 52ch;
+    color: color-mix(in srgb, var(--fg) 84%, transparent);
+  }
+  /* same quiet action as the cards: the bottle without a price must not shout loudest */
+  :global(.prose) .pc-call .pc-call-btn {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-top: 0;
+    gap: 14px;
+    white-space: nowrap;
+  }
+
+  /* pinned to the card bottom: a short ladder gets air above its action, not after it */
+  :global(.prose) .pc-order {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    margin: auto -6px 0;
+    margin-top: auto;
+    padding: 0 16px;
+    border-top: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--lamp);
+  }
+  :global(.prose) .pc-order:hover,
+  :global(.prose) .pc-order:focus-visible {
+    background: color-mix(in srgb, var(--lamp) 10%, transparent);
+  }
+  .pc-tiers {
+    margin-bottom: 14px !important;
+  }
+  /* uppercase would turn grams into G */
+  .pc-unit {
+    margin-left: 0.5em;
+    margin-right: auto;
+    text-transform: none;
+  }
+  /* space after the price block before the next section */
+  .pc-call {
+    margin-bottom: 8px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>

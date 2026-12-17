@@ -1,0 +1,158 @@
+---
+import Prose from '../layouts/Prose.astro';
+import { site } from '../config/site';
+---
+<Prose
+  title={`Поверителност — ${site.brand}`}
+  description="Какви данни събираме при поръчка по телефон и Telegram, защо, колко дълго ги пазим и какви са правата ти."
+  eyebrow="Поверителност"
+  h1="Какви данни пазим"
+  lede="Само колкото ни трябват за доставката и документа. Не те профилираме и нямаме рекламен код."
+>
+  <p class="docmeta">Версия от 16 декември 2026 г.</p>
+
+  <div class="doc">
+    <h2><span class="n">1.</span> Администратор</h2>
+    <p>
+      {site.brand}, {site.legalForm}, {site.registeredAddress}. За всичко, свързано с данните ти,
+      звънни на <a href={site.phoneHref}>{site.phoneDisplay}</a>. Така подаваш и искане по точка 6.
+    </p>
+
+    <h2><span class="n">2.</span> Какви данни</h2>
+    <ul class="list">
+      <li>Име и телефон, за да потвърдим поръчката.</li>
+      <li>Адрес за доставка.</li>
+      <li>Фирма или ЕТ, ЕИК и адрес за документа.</li>
+      <li>Какво сме си казали за поръчката, само колкото е нужно, за да я изпълним.</li>
+    </ul>
+    <p>
+      Не искаме имейл, ЕГН или данни за карта. Плащаш в брой или по банков път.
+    </p>
+
+    <h2><span class="n">3.</span> Основание</h2>
+    <p>
+      Договорът за продажба (чл. 6, ал. 1, б. „б“ от GDPR) и законовите задължения за
+      счетоводство и данъци (чл. 6, ал. 1, б. „в“). Към НАП подаваме само това, което законът
+      изисква.
+    </p>
+
+    <h2><span class="n">4.</span> Колко дълго</h2>
+    <p>
+      Счетоводните документи пазим 10 години, както изисква законът. Останалите данни за
+      поръчката пазим до 2 години след доставката и после ги изтриваме. Разговорите не ги записваме.
+    </p>
+
+    <h2><span class="n">5.</span> Кой ги вижда</h2>
+    <p>
+      Само ние. Ако някога доставката я кара куриер, той вижда данните, които му трябват за нея,
+      и отговаря за тях сам. Не продаваме данни и не ги даваме на никого за реклама.
+    </p>
+
+    <h2><span class="n">6.</span> Права</h2>
+    <p>
+      Можеш да поискаш да видиш, поправиш, изтрием, ограничим или прехвърлим данните си, както
+      и да възразиш срещу обработката им. Звънни и ще ти отговорим до месец. Ако не се разберем,
+      можеш да подадеш жалба в Комисията за защита на личните данни, бул. „Проф. Цветан Лазаров“ 2,
+      1592 София, <a href="https://www.kzld.bg" target="_blank" rel="noopener">kzld.bg</a>.
+    </p>
+
+    <h2><span class="n">7.</span> Бисквитки</h2>
+    <p>
+      Сайтът не слага бисквитки за проследяване и няма рекламен код. Докато е в пробен режим, ползва
+      една бисквитка, която пази ключа за достъп до 30 дни. На публичния сайт я няма.
+    </p>
+    <p>
+      Хостингът може да сложи техническа бисквитка срещу ботове. Тя не те следи по други сайтове.
+      Ако някога добавим статистика или реклама, ще го пише тук и ще има банер с бутон „Отказ“.
+    </p>
+
+    <h2><span class="n">8.</span> Хостинг и извън ЕС</h2>
+    <p>
+      Сайтът е на Cloudflare Pages. При всяко посещение Cloudflare обработва технически данни
+      като IP адрес и браузър, като наш доставчик по чл. 28 от GDPR. Сървърите му не са само в
+      ЕС, затова данните може да излязат извън ЕС по стандартните договорни клаузи. Данните от
+      поръчките остават в ЕС.
+    </p>
+
+    <h2><span class="n">9.</span> Промени</h2>
+    <p>
+      Ако променим тази политика, сменяме датата отгоре. За вече приета поръчка важи версията
+      от деня на приемането ѝ.
+    </p>
+  </div>
+
+  <style>
+    .docmeta {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: color-mix(in srgb, var(--fg) 88%, transparent);
+      margin: 0 0 1em;
+    }
+
+    /* the number is out of flow in a fixed rail, so every heading line keeps one
+       left edge and a narrow screen can never strand the number on its own line */
+    .doc {
+      --rail: 2.2rem;
+    }
+    .doc h2 {
+      position: relative;
+      padding-left: var(--rail);
+      text-wrap: balance;
+    }
+    .doc h2 .n {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: calc(var(--rail) - 0.55rem);
+      text-align: right;
+      font-size: 0.82em;
+      line-height: inherit;
+      font-weight: 600;
+      color: color-mix(in srgb, var(--fg) 55%, transparent);
+      font-variant-numeric: tabular-nums;
+    }
+    /* body copy stands on the same rail as the heading text, so the number reads as
+       the clause's index instead of as a stray */
+    .doc p,
+    .doc .cite {
+      margin-left: var(--rail);
+    }
+    .doc p {
+      text-wrap: pretty;
+    }
+
+    /* global.css clears list markers and padding; the marker hangs on the body rail so
+       item text keeps the same left edge as the paragraphs */
+    .doc .list {
+      list-style: none;
+      margin: 0.8em 0 1.2em var(--rail);
+      padding: 0;
+      display: grid;
+      gap: 0.35em;
+    }
+    .doc .list li {
+      position: relative;
+      padding-left: 1.1em;
+    }
+    .doc .list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.72em;
+      width: 0.4em;
+      height: 0.4em;
+      border-radius: 50%;
+      background: var(--lamp);
+    }
+    .doc + .prose-back {
+      margin-top: 2.8em;
+    }
+    .doc p + h2,
+    .doc ul + h2,
+    .doc .list + h2 {
+      margin-top: 2.6em;
+    }
+  </style>
+</Prose>

@@ -1,0 +1,142 @@
+---
+import Prose from '../layouts/Prose.astro';
+import { site } from '../config/site';
+const base = import.meta.env.BASE_URL;
+
+const qa: { q: string; a: string; html?: string }[] = [
+  {
+    q: 'Какво точно продавате?',
+    a: 'Хранителна добавка E942 в бутилки от 640 до 2000 грама. Слага се в сифон или диспенсър за сметана, кремове, коктейли и нитро кафе.'
+  },
+  {
+    q: 'Защо искате фирма или ЕТ?',
+    a: 'Законът за здравето (чл. 54а) не позволява да продаваме на частни лица. Затова ни трябва ЕИК и издаваме документ. Ако нямаш фирма, ЕТ се регистрира онлайн за около час. Стъпките са на страница „За търговци“.'
+  },
+  {
+    q: 'Колко струва доставката?',
+    a: 'В София е в цената. За Банско и други места извън София цената зависи от количеството.'
+  },
+  {
+    q: 'Кога идвате?',
+    a: 'В София всеки ден от 10:00 до 22:00. Поръчка до 20:00 обикновено идва същия ден. За Банско звънни поне ден по-рано.'
+  },
+  {
+    q: 'Как се плаща?',
+    a: 'В брой при доставката или по банков път. За всяка доставка получаваш документ.'
+  },
+  {
+    q: 'Колко издържа една бутилка?',
+    a: 'Зависи от уреда и от порцията. 670 грама стигат за около 60–80 пълнения на сифон, 2000 грама за около три пъти повече.'
+  },
+  {
+    q: 'Как се съхранява?',
+    a: 'На хладно място, далеч от деца, котлони и пряко слънце. Бутилката е под налягане, затова не я пробивай и не я хвърляй в огън.'
+  },
+  {
+    q: 'Продавате ли на непълнолетни?',
+    a: 'Не. Продаваме само на хора над 18 години и питаме за възрастта и при доставката.'
+  },
+  {
+    q: 'Може ли да върна бутилка?',
+    a: 'Ако е пломбирана и неотворена, да, до 14 дни. Отворена бутилка връщаме само при дефект или ако тежи по-малко. Подробностите са в „Общи условия“, точка 8.',
+    html: `Ако е пломбирана и неотворена, да, до 14 дни. Отворена бутилка връщаме само при дефект или ако тежи по-малко. Подробностите са в <a href="${base}usloviya/">„Общи условия“, точка 8</a>.`
+  }
+];
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: qa.map((x) => ({
+    '@type': 'Question',
+    name: x.q,
+    acceptedAnswer: { '@type': 'Answer', text: x.a }
+  }))
+};
+---
+<Prose
+  title={`Питания за N2O и E942 — ${site.brand}`}
+  description="Отговори за E942: какво е, защо искаме ЕИК, колко струва доставката, кога идваме, как се плаща и как се пази бутилката."
+  eyebrow="Питания"
+  h1="Често питат"
+  lede="Кратки отговори на въпросите, които чуваме най-често. Ако твоя го няма тук, звънни."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(schema)} />
+
+  {qa.map((x, i) => (
+    <section class="qa">
+      <h2><span class="qa-n">{i + 1}.</span> {x.q}</h2>
+      <p set:html={x.html ?? x.a} />
+    </section>
+  ))}
+
+  <p class="faq-more">
+    Още по темата: <a href={`${base}ceni/`}>цени</a>, <a href={`${base}dostavka/`}>доставка</a> и
+    <a href={`${base}za-targovci/`}>как се регистрира ЕТ</a>.
+  </p>
+</Prose>
+
+<style>
+  /* the number column was 2.2rem of air for one or two digits, and it ate the
+     measure on a phone; tighten it and let the digit sit on the question's line */
+  section.qa {
+    padding-bottom: 16px;
+    margin-bottom: 4px;
+  }
+  section.qa h2 {
+    grid-template-columns: 1.9rem 1fr;
+    gap: 0 12px;
+    margin-top: 22px;
+    align-items: start;
+    font-size: clamp(1.15rem, 2.1vw, 1.45rem);
+    line-height: 1.25;
+    text-wrap: pretty;
+  }
+  section.qa h2 {
+    display: grid;
+    align-items: baseline !important;
+  }
+  section.qa h2 > span {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--muted);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    /* same line box as the question, so the digit sits on its baseline */
+    font-size: 0.85em;
+    line-height: inherit;
+    padding-top: 0;
+    white-space: nowrap;
+  }
+  section.qa p {
+    margin-left: calc(1.9rem + 12px);
+    text-wrap: pretty;
+  }
+  /* plain sentence links, same as every other prose link; overrides the home-page pill style */
+  :global(.prose) .faq-more {
+    margin: 2em 0 0;
+    font-size: 0.98rem;
+    color: color-mix(in srgb, var(--fg) 85%, transparent);
+  }
+  :global(.prose) .faq-more a {
+    display: inline;
+    min-height: 0;
+    font-family: inherit;
+    font-size: inherit;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  @media (max-width: 620px) {
+    section.qa h2 {
+      grid-template-columns: 1.55rem 1fr;
+      gap: 0 10px;
+      margin-top: 18px;
+      font-size: 1.1rem;
+    }
+    section.qa p {
+      margin-left: calc(1.55rem + 10px);
+      font-size: 0.97rem;
+      line-height: 1.66;
+    }
+  }
+</style>

@@ -1,25 +1,28 @@
-# Raiski Gaz Sofia / Райски газ София
+# N2O Sofia / N2O София
 
-> Supplier of food-grade nitrous oxide (N2O, E942) cylinders to food-service businesses in Sofia, Bulgaria. Company customers only: quote, contract and invoice. No sales to individuals.
+> Delivery of food-grade nitrous oxide (N2O, food additive E942) in cylinders, in Sofia, Bulgaria. Sold to traders (companies and sole traders, ЕИК) with a document. Private individuals buy through a sole trader registration.
 
 ## Canonical facts
 - Website: https://raiskigazsofia.com/
-- Phone: 089 324 2385
-- Customers: registered businesses that work with food (pastry shops, restaurants, catering, hotels, bars with a kitchen)
-- Ordering: quote on request with company name, EIK, venue address and quantities
-- Payment: invoice and bank transfer
-- Terms: free delivery from 5 cylinders; individual pricing from 30 cylinders; regular delivery schedule by agreement
-- Areas: Sofia all year; Bansko, Sunny Beach and Sozopol on request for the season
+- Phone: 088 419 6237, every day 10:00–22:00
+- Seller: private individual
+- Customers: companies and sole traders (ЕТ) with ЕИК; buyers must be 18+
+- Ordering: by phone or Telegram, with neighbourhood, address and quantity
+- Payment: cash on delivery or bank transfer; касов бон or разписка with every delivery
+- Delivery: Sofia every day, included in the price; Bansko by arrangement
+- Prices: totals per quantity tier, in EUR with VAT included; 670 g from 30 € for one, 125 € for six; 1400 g from 45 €; 2000 g from 70 €; 640 g by arrangement
 - Language: Bulgarian
+
+## Why a trader
+Art. 54a of the Health Act bans sales of nitrous oxide to natural persons, except through sole traders whose registered activity covers selling it to traders. Three registration steps are documented at /za-targovci/.
 
 ## Products
 - Exotic Whip 2000G: 2000 g net, 3.3 L vessel.
 - Carbon Whip 1400G: 1400 g net.
 - Exotic Whip 670G: 670 g net.
 - Hyper Whip 640G: 640 g net, 1 L vessel.
-Prices are quoted per order and depend on volume and schedule.
 
 ## What N2O is
-Food-grade nitrous oxide (E942), a permitted food additive used in cream whippers and dispensers for whipped cream, mousses and espumas. Pressure vessel: use only with a matching regulator and whipper. Not for inhalation.
+Food-grade nitrous oxide, additive E942 under Regulation (EC) 1333/2008, permitted as propellant and packaging gas. Used with cream whippers and dispensers for cream, cocktails, nitro coffee. Under Art. 78 of the Food Act it is used in food production and in catering kitchens. Not a medicine; 18+.
 
-Last updated: 2026-12-10
+Last updated: 2026-12-16

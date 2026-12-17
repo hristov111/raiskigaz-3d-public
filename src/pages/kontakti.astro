@@ -1,0 +1,110 @@
+---
+import Prose from '../layouts/Prose.astro';
+import { site } from '../config/site';
+const base = import.meta.env.BASE_URL;
+---
+<Prose
+  title={`Контакти и телефон за N2O в София — ${site.brand}`}
+  description="Телефон, работно време и адрес. Доставка на хранителна добавка E942 в София всеки ден, в Банско с уговорка."
+  eyebrow="Контакти"
+  h1="Обади се"
+  lede="Вдигаме всеки ден от 10 до 22 часа. Кажи колко бутилки искаш и къде, и веднага ти казваме цената."
+>
+  <div class="k-grid">
+    <div class="k-main">
+      <dl class="pairs">
+        <div><dt>Телефон</dt><dd><a href={site.phoneHref}>{site.phoneDisplay}</a></dd></div>
+        <div><dt>Telegram</dt><dd><a class:list={[!site.telegram && "is-soon"]} href={site.telegram || undefined} target={site.telegram ? "_blank" : undefined} rel="noopener" aria-disabled={!site.telegram}>Пиши в Telegram</a></dd></div>
+        <div><dt>Работно време</dt><dd>{site.hours.days}, {site.hours.open}–{site.hours.close}</dd></div>
+        <div><dt>Доставка</dt><dd>София всеки ден, Банско с уговорка</dd></div>
+        <div><dt>За документа</dt><dd>Фирма или ЕТ, ЕИК и адрес на получателя</dd></div>
+        <div><dt>Продавач</dt><dd>{site.brand}, {site.legalForm}, {site.registeredAddress}</dd></div>
+      </dl>
+    </div>
+
+    <aside class="k-card">
+      <p class="k-card-tag">Частно лице?</p>
+      <p class="k-card-text">
+        Трябва ти ЕТ с вписан предмет на дейност, иначе не можем да ти дадем документ.
+      </p>
+      <a class="k-card-more" href={`${base}za-targovci/`}>Как се регистрира ЕТ</a>
+    </aside>
+  </div>
+</Prose>
+
+<style>
+  .k-grid { display: grid; gap: 2rem; }
+
+  /* на телефон: стойността пада под етикета и заема цялата ширина */
+  :global(main) .k-main dl.pairs div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    padding: 12px 0;
+  }
+  :global(main) .k-main dl.pairs dt { font-size: .75rem; }
+  :global(main) .k-main dl.pairs dd { font-weight: 600; }
+  :global(main) .k-main dl.pairs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+  }
+
+  .k-card {
+    border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
+    border-left: 3px solid var(--lamp);
+    border-radius: 3px;
+    padding: 16px 18px 20px;
+    align-self: start;
+  }
+  .k-card-tag {
+    font-family: var(--mono);
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--lamp);
+    margin: 0 0 8px;
+  }
+  .k-card-text { font-size: .95rem; margin-bottom: 18px; }
+  .k-card-call {
+    width: 100%;
+    margin-bottom: 2px;
+    padding: 0 10px;
+    font-size: .72rem;
+    letter-spacing: .03em;
+    white-space: nowrap;
+  }
+  .k-card-tg {
+    display: inline-flex;
+    margin-top: 2px;
+    align-items: center;
+    gap: .4em;
+    min-height: 44px;
+    font-family: var(--mono);
+    font-size: .74rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .k-card-tg::before { content: "или"; color: var(--muted); text-decoration: none; }
+
+  /* от таблет нагоре: етикет и стойност пак са в един ред, картата стои отдясно */
+  @media (min-width: 900px) {
+    .k-main dl.pairs { max-width: 60ch; }
+    .k-grid {
+      grid-template-columns: minmax(0, 1fr) 19rem;
+      gap: 3.5rem;
+    }
+    .k-main { order: 1; }
+    .k-card { order: 2; position: sticky; top: calc(var(--bar-h) + 28px); }
+    :global(main) .k-main dl.pairs div {
+      grid-template-columns: minmax(7rem, max-content) 1fr;
+      gap: 6px 24px;
+      padding: 10px 0;
+    }
+    :global(main) .k-main dl.pairs dt { font-size: .9rem; }
+  }
+</style>

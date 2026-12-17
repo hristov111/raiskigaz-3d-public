@@ -809,3 +809,24 @@ html.is-3d.pin-wholesale .wholesale-copy{position:sticky;top:0;height:calc(var(-
 .faq-more{margin-top:14px}
 .faq-more a{display:inline-flex;align-items:center;min-height:44px;font-family:var(--mono);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--lamp);text-underline-offset:4px}
 .footer-col a{display:inline-flex;align-items:center;min-height:28px}
+
+/* ---------- 18+ age gate ---------- */
+html.gated{overflow:hidden}
+.agegate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:#0B0B0D;color:#F4F1EA;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s var(--ease)}
+.agegate.on{opacity:1;visibility:visible;pointer-events:auto}
+.agegate.agegate-gone{opacity:0;pointer-events:none}
+.agegate::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#2A0517 0 3px,transparent 3.6px) 0 0/18px 18px;opacity:.45;pointer-events:none}
+.agegate-card{position:relative;max-width:30rem;text-align:center}
+.agegate-mark{font-weight:700;font-size:1.5rem;margin-bottom:20px}
+.agegate-mark .plate{background:#F7C948;color:#121212;padding:.08em .4em;border-radius:3px}
+.agegate-badge{width:5rem;height:5rem;margin:0 auto 18px;display:grid;place-items:center;border:3px solid #F7C948;border-radius:50%;font-weight:700;font-size:1.5rem;color:#F7C948;font-variant-numeric:tabular-nums}
+.agegate h2{font-size:clamp(1.8rem,6vw,2.6rem);line-height:1.05;letter-spacing:-.03em}
+.agegate-t{margin-top:12px;color:#B9B6AE;font-size:1.05rem;line-height:1.5}
+.agegate-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
+.agegate-yes,.agegate-no{font:inherit;font-weight:700;line-height:1;cursor:pointer;border-radius:3px;padding:15px 22px;min-height:48px;border:2px solid #F7C948;transition:translate .15s var(--ease)}
+.agegate-yes{background:#F7C948;color:#121212}
+.agegate-no{background:transparent;color:#F4F1EA;border-color:#4A4A4A}
+.agegate-yes:hover{translate:0 -2px}
+.agegate-no:hover{border-color:#F4F1EA}
+.agegate-blocked{margin-top:22px;font-weight:700;color:#FF8A8A;line-height:1.4}
+.agegate-fine{margin-top:18px;font-size:.8rem;color:#7A776F}

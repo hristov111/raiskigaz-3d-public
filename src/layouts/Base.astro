@@ -8,6 +8,7 @@ import '../styles/global.css';
 import headingFont from '@fontsource/onest/files/onest-cyrillic-700-normal.woff2?url';
 
 import { site, products } from '../config/site';
+import AgeGate from '../components/AgeGate.astro';
 
 interface Props {
   title?: string;
@@ -108,5 +109,6 @@ const schema = {
   <body>
     <a class="skip" href="#main">Към съдържанието</a>
     <slot />
+    <AgeGate />
   </body>
 </html>

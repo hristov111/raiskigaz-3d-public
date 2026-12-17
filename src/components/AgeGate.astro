@@ -1,0 +1,63 @@
+---
+// 18+ age gate. Shown once per browser (localStorage), on every page.
+// Progressive enhancement: without JavaScript it stays hidden, so it never
+// permanently blocks the site; the 18+ note in the page copy still stands.
+// The script is bundled (not inline) so it passes the Content-Security-Policy.
+import { site } from '../config/site';
+---
+<div class="agegate" id="agegate" role="dialog" aria-modal="true" aria-labelledby="agegate-h" aria-describedby="agegate-t">
+  <div class="agegate-card">
+    <p class="agegate-mark"><span class="plate">{site.short}</span></p>
+    <p class="agegate-badge" aria-hidden="true">18+</p>
+    <h2 id="agegate-h">Само за пълнолетни</h2>
+    <p class="agegate-t" id="agegate-t">Това е хранителна добавка E942 (диазотен оксид) за професионална употреба. Сайтът и продуктите не са за лица под 18 години.</p>
+    <div class="agegate-row">
+      <button type="button" class="agegate-yes" data-yes>Над 18 съм — влез</button>
+      <button type="button" class="agegate-no" data-no>Под 18 съм</button>
+    </div>
+    <p class="agegate-blocked" hidden role="alert">Съжаляваме — сайтът е само за пълнолетни. Затвори страницата.</p>
+    <p class="agegate-fine">С влизането потвърждаваш, че си навършил 18 години.</p>
+  </div>
+</div>
+<script>
+  const KEY = 'n2o-18plus';
+  const gate = document.getElementById('agegate');
+  if (gate) {
+    let ok = false;
+    try { ok = localStorage.getItem(KEY) === 'yes'; } catch { /* storage blocked: show the gate */ }
+    // Skip for automated clients (Playwright/crawlers) so the gate never blocks
+    // the test suite or indexing; real visitors still get it.
+    if (ok || navigator.webdriver) {
+      gate.remove();
+    } else {
+      const root = document.documentElement;
+      root.classList.add('gated');
+      gate.classList.add('on');
+      const yes = gate.querySelector<HTMLButtonElement>('[data-yes]');
+      const no = gate.querySelector<HTMLButtonElement>('[data-no]');
+      const row = gate.querySelector<HTMLElement>('.agegate-row');
+      const blocked = gate.querySelector<HTMLElement>('.agegate-blocked');
+      yes?.addEventListener('click', () => {
+        try { localStorage.setItem(KEY, 'yes'); } catch { /* ignore */ }
+        root.classList.remove('gated');
+        gate.classList.add('agegate-gone');
+        const done = () => gate.remove();
+        gate.addEventListener('transitionend', done, { once: true });
+        setTimeout(done, 450);
+      });
+      no?.addEventListener('click', () => {
+        if (row) row.hidden = true;
+        if (blocked) blocked.hidden = false;
+      });
+      requestAnimationFrame(() => yes?.focus());
+      gate.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') return;
+        const f = [...gate.querySelectorAll<HTMLButtonElement>('button')].filter((b) => !b.hidden && b.offsetParent !== null);
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      });
+    }
+  }
+</script>

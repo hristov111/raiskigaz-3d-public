@@ -5,7 +5,7 @@ const base = process.env.PREVIEW_BASE ? (process.env.PREVIEW_BASE.endsWith('/') 
 
 export default defineConfig({
   base,
-  site: 'https://raiskigazsofia.com',
+  site: process.env.PUBLIC_SITE_URL || 'https://raiskigazsofia.com',
   integrations: [sitemap()],
   output: 'static',
   compressHTML: true,

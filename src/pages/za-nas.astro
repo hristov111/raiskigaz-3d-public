@@ -1,0 +1,75 @@
+---
+import Prose from '../layouts/Prose.astro';
+import { site } from '../config/site';
+const base = import.meta.env.BASE_URL;
+---
+<Prose
+  title={`За нас: кой доставя N2O в София — ${site.brand}`}
+  description="Кой стои зад N2O София, на кого продаваме хранителна добавка E942 и защо искаме фирма или ЕТ."
+  eyebrow="За нас"
+  h1="Кои сме"
+  lede="Работим сами. Човекът, който вдига телефона, ти носи и бутилката."
+>
+  <h2>Какво правим</h2>
+  <p>
+    Доставяме хранителна добавка E942. Това е диазотен оксид за храни, известен още като райски газ. Караме в София всеки ден, а в Банско с уговорка. Купуват от нас заведения, сладкарници и хора, които сами си правят сметана, кремове и нитро кафе.
+  </p>
+
+  <h2>Защо с документ</h2>
+  <p>
+    Законът позволява да продаваме само на търговци, затова искаме фирма или ЕТ. Ако нямаш фирма,
+    ЕТ се регистрира онлайн за около час. Стъпките са на <a href={`${base}za-targovci/`}>За&nbsp;търговци</a>.
+  </p>
+
+  <h2>Продавач</h2>
+  <dl class="pairs">
+    <div><dt>Име</dt><dd>{site.brand}, {site.legalForm}</dd></div>
+    <div><dt>Адрес</dt><dd>{site.registeredAddress}</dd></div>
+    <div><dt>Телефон</dt><dd><a href={site.phoneHref}>{site.phoneDisplay}</a></dd></div>
+    <div><dt>Работно време</dt><dd>{site.hours.days}, {site.hours.open}–{site.hours.close}</dd></div>
+  </dl>
+</Prose>
+
+<style>
+  /* глобалният reset маха маркерите на ul — тук ги връщаме */
+  :global(.prose) ul {
+    list-style: disc outside;
+    margin-left: 0;
+    padding-left: 1.15em;
+  }
+  :global(.prose) ul ::marker,
+  :global(.prose) ol ::marker {
+    color: var(--lamp);
+    font-weight: 700;
+  }
+  :global(.prose) ol {
+    margin-left: 0;
+    padding-left: 1.6em;
+  }
+  :global(.prose) li { text-wrap: pretty; }
+
+  /* на телефон: стойността пада под етикета и заема цялата ширина */
+  :global(main) :global(.prose) dl.pairs div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    padding: 12px 0;
+  }
+  :global(main) :global(.prose) dl.pairs dt { font-size: .75rem; }
+  :global(main) :global(.prose) dl.pairs dd { font-weight: 600; }
+  :global(main) :global(.prose) dl.pairs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+  }
+
+  @media (min-width: 760px) {
+    :global(main) :global(.prose) dl.pairs { max-width: 60ch; }
+    :global(main) :global(.prose) dl.pairs div {
+      grid-template-columns: minmax(7rem, max-content) 1fr;
+      gap: 6px 24px;
+      padding: 10px 0;
+    }
+    :global(main) :global(.prose) dl.pairs dt { font-size: .9rem; }
+  }
+</style>

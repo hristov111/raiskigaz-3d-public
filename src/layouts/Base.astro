@@ -7,7 +7,7 @@ import '../styles/global.css';
 // the heading's font is asked for with the page, so the first screen does not wait for the stylesheet to find it
 import headingFont from '@fontsource/onest/files/onest-cyrillic-700-normal.woff2?url';
 
-import { site } from '../config/site';
+import { site, products } from '../config/site';
 
 interface Props {
   title?: string;
@@ -16,10 +16,11 @@ interface Props {
 }
 const base = import.meta.env.BASE_URL;
 const {
-  title = 'Райски газ София | Food-grade N2O (E942) за заведения и сладкарници',
-  description = 'Доставчик на food-grade N2O (E942) в бутилки за професионални сифони и диспенсъри. Работим само с фирми: оферта, договор и фактура. София и сезонни обекти.',
-  canonical = Astro.url.href
+  title = 'N2O София | Хранителна добавка E942 за заведения и кухни',
+  description = 'Доставчик на food-grade N2O (E942) в бутилки за професионални сифони и диспенсъри. Продаваме на фирми и ЕТ, с документ. София и сезонни обекти.',
+  canonical = new URL(Astro.url.pathname, Astro.site).href
 } = Astro.props;
+const ogImage = new URL('img/og.jpg', Astro.site).href;
 const phone = site.phoneHref.replace('tel:', '');
 const schema = {
   '@context': 'https://schema.org',
@@ -45,12 +46,32 @@ const schema = {
       '@type': 'WholesaleStore',
       '@id': `${site.url}#local`,
       name: site.brand,
-      description: 'Food-grade N2O (E942) за професионални кухни. Продажба само на фирми и регистрирани обекти.',
+      description: 'Food-grade N2O (E942) за хора, които искат да се вдигнат. Бутилки от 640 до 2000 грама, доставка из София, кеш или превод.',
       url: site.url,
       telephone: phone,
       image: `${site.url}img/family.jpg`,
       address: { '@type': 'PostalAddress', addressLocality: 'София', addressCountry: 'BG' },
-      areaServed: { '@type': 'City', name: 'София' }
+      areaServed: [
+        { '@type': 'City', name: 'София' },
+        { '@type': 'City', name: 'Банско' }
+      ],
+      priceRange: '€€',
+      paymentAccepted: 'Cash, Bank transfer',
+      currenciesAccepted: 'EUR, BGN',
+      openingHoursSpecification: [{
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        opens: '09:00',
+        closes: '21:00'
+      }],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Бутилки диазотен оксид',
+        itemListElement: products.map((p) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Product', name: p.name, sku: p.id, weight: p.net }
+        }))
+      }
     }
   ]
 };
@@ -63,17 +84,26 @@ const schema = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="bg_BG" />
+    <meta property="og:site_name" content={site.brand} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={`${site.url}img/family.jpg`} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="N2O София — четирите бутилки една до друга" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <meta name="theme-color" content="#0B0B0D" />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="preload" as="font" type="font/woff2" href={headingFont} crossorigin />
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#main">Към съдържанието</a>

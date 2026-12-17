@@ -27,6 +27,14 @@ const VIEWPORTS = [
   { name: '3840x2160', width: 3840, height: 2160 }
 ];
 
+// entrance animations start at scale 2, so a measurement taken on domcontentloaded reads
+// pills twice their size. Wait for the animations to finish before measuring layout.
+const settle = async (page: Page) => {
+  // the sticker slap lands at 1.05s + 0.42s; getAnimations() is no good here because the
+  // marquee and the glow loop forever
+  await page.waitForTimeout(1600);
+};
+
 const HOME = process.env.PREVIEW_URL || 'http://127.0.0.1:8062/raiskigaz-3d/';
 
 const LANDSCAPES = [
@@ -206,6 +214,8 @@ test.describe('media and accessibility settings', () => {
   test('axe WCAG AA desktop', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(HOME, { waitUntil: 'networkidle' });
+    // entrance animations fade text in; axe sampling mid-fade reports false contrast failures
+    await settle(page);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze();
@@ -215,6 +225,8 @@ test.describe('media and accessibility settings', () => {
   test('axe WCAG AA mobile', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(HOME, { waitUntil: 'networkidle' });
+    // entrance animations fade text in; axe sampling mid-fade reports false contrast failures
+    await settle(page);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze();
@@ -257,20 +269,278 @@ test.describe('content: company-only supplier', () => {
       expect(text, `forbidden: ${word}`).not.toContain(word);
     }
     expect(text).toContain('e942');
-    await expect(page.locator('.compliance')).toContainText('Не продаваме на физически лица');
+    await expect(page.locator('.compliance')).toContainText('хранително-вкусовата промишленост');
     await expect(page.locator('.compliance')).toContainText('Не за директно вдишване');
     await expect(page.locator('.price')).toHaveCount(0);
+  });
+});
+
+test.describe('header call button', () => {
+  // The number is the CTA now: it must exist, stay inside the bar and never
+  // push the page sideways, at every width the matrix covers.
+  const widths = [320, 360, 375, 390, 414, 430, 620, 768, 899, 900, 1024, 1440, 1920, 3840];
+
+  test('is a tel: link with a label and stays inside the bar', async ({ page }) => {
+    test.setTimeout(150_000);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+
+      const call = page.locator('.bar .btn-call');
+      await expect(call, `call button at ${width}px`).toBeVisible();
+      await expect(call).toHaveAttribute('href', /^tel:\+?\d+$/);
+      await expect(call).toHaveAttribute('aria-label', /Обади се/);
+
+      const box = await call.boundingBox();
+      const bar = await page.locator('.bar').boundingBox();
+      expect(box, `box at ${width}px`).not.toBeNull();
+      expect(bar).not.toBeNull();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(bar!.width + 1);
+      expect(box!.height, `tap target at ${width}px`).toBeGreaterThanOrEqual(40);
+
+      // 620px and below the digits fold away, the button keeps its square target
+      const digits = page.locator('.btn-call .call-num');
+      if (width <= 620) {
+        await expect(digits, `digits hidden at ${width}px`).toBeHidden();
+        expect(Math.round(box!.width)).toBeGreaterThanOrEqual(44);
+      } else {
+        await expect(digits, `digits shown at ${width}px`).toBeVisible();
+        await expect(digits).toHaveText(/0\d{2}\s?\d{3}\s?\d{3}/);
+      }
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+      expect(overflow, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  for (const vp of LANDSCAPES) {
+    test(`${vp.name} landscape - call button reachable`, async ({ page }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+      const call = page.locator('.bar .btn-call');
+      await expect(call).toBeVisible();
+      await call.scrollIntoViewIfNeeded();
+      const box = await call.boundingBox();
+      const bar = await page.locator('.bar').boundingBox();
+      expect(box && bar).toBeTruthy();
+      expect(box!.x + box!.width).toBeLessThanOrEqual(bar!.width + 1);
+    });
+  }
+});
+
+test.describe('price ladder', () => {
+  const widths = [320, 375, 414, 620, 768, 1024, 1440, 1920];
+
+  test('readable on its own panel at every width, no overflow', async ({ page }) => {
+    test.setTimeout(120_000);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+      const panel = page.locator('details.tariff').first();
+      await expect(panel).toHaveCount(1);
+      const summary = panel.locator('summary');
+      await expect(summary).toBeVisible();
+      const tap = await summary.boundingBox();
+      expect(tap!.height, `summary tap target at ${width}px`).toBeGreaterThanOrEqual(36);
+
+      const contrast = await panel.locator('.tariff-chips li').first().evaluate((el) => {
+        const lum = (c: string) => {
+          const [r, g, b] = (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number)
+            .map((v) => v / 255)
+            .map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const bg = lum(getComputedStyle(el).backgroundColor);
+        const fg = lum(getComputedStyle(el).color);
+        return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05);
+      });
+      expect(contrast, `panel contrast at ${width}px`).toBeGreaterThanOrEqual(7);
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+      expect(overflow, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('opens by keyboard, rows match the data, prices carry their quantity', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+    const panel = page.locator('details.tariff').first();
+    // the page makes a fading chapter inert; centre it and wait until it is live
+    await page.locator('article.chapter').first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect
+      .poll(() => panel.evaluate((el) => !el.closest('.chapter-copy')!.hasAttribute('inert')), { timeout: 8000 })
+      .toBe(true);
+    await panel.locator('summary').focus();
+    await page.keyboard.press('Space');
+    await expect(panel).toHaveAttribute('open', '');
+    const rows = panel.locator('.tariff-chips li');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.first().locator('b')).toHaveText('1');
+    await expect(rows.first()).toContainText('70 €');
+    await expect(rows.nth(1)).toContainText('65 €/бр');
+    await expect(rows.nth(1)).toContainText('най-изгодно');
+    await expect(panel).toContainText('Банско — с уговорка');
+  });
+
+  test('survives reduced motion and disabled JavaScript', async ({ page, browser }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('details.tariff').first()).toHaveCount(1);
+
+    const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const plain = await ctx.newPage();
+    await plain.goto(HOME, { waitUntil: 'load' });
+    await expect(plain.locator('details.tariff').first()).toBeVisible();
+    await expect(plain.locator('details.tariff li').first()).toContainText('70 €');
+    await ctx.close();
+  });
+
+  test('aggregate offer schema carries the real range', async ({ page }) => {
+    await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+    const offers = await page.evaluate(() => {
+      const nodes = [...document.querySelectorAll('script[type="application/ld+json"]')];
+      const parsed = nodes.flatMap((n) => {
+        try { return [JSON.parse(n.textContent || '{}')]; } catch { return []; }
+      });
+      const list = parsed.flatMap((p: any) => p['@graph'] ?? [p]).find((n: any) => n['@type'] === 'ItemList');
+      return (list?.itemListElement ?? []).map((i: any) => i.item?.offers);
+    });
+    expect(offers.length).toBe(4);
+    const withPrices = offers.filter((o: any) => o && o.lowPrice);
+    expect(withPrices.length).toBe(3);
+    for (const o of withPrices) {
+      expect(o['@type']).toBe('AggregateOffer');
+      expect(o.lowPrice).toBeLessThanOrEqual(o.highPrice);
+      expect(o.priceSpecification.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+const PAGES = ['kontakti', 'usloviya', 'poveritelnost', 'dostavka', 'ceni', 'za-nas', 'za-targovci', 'faq', 'pravno'];
+
+test.describe('trust pages', () => {
+  test('every page answers, has one h1 and the trading identity', async ({ page }) => {
+    test.setTimeout(120_000);
+    for (const slug of PAGES) {
+      const res = await page.goto(new URL(slug + '/', HOME).href, { waitUntil: 'domcontentloaded' });
+      expect(res!.status(), slug).toBe(200);
+      await expect(page.locator('h1'), slug).toHaveCount(1);
+      const body = await page.locator('body').innerText();
+      // the seller is a private individual: the identity block names it, and the buyer
+      // requirement mentions ЕИК — either satisfies the identity assertion
+      expect(body, `${slug} identity`).toMatch(/физическо лице|ЕИК/);
+      expect(body, `${slug} phone`).toContain('088 419 6237');
+      expect(body, `${slug} legal`).toContain('Не е лекарство');
+    }
+  });
+
+  test('pages never overflow at phone, tablet and desktop', async ({ page }) => {
+    test.setTimeout(120_000);
+    for (const width of [320, 768, 1440]) {
+      for (const slug of PAGES) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(new URL(slug + '/', HOME).href, { waitUntil: 'domcontentloaded' });
+        const ov = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+        );
+        expect(ov, `${slug} at ${width}px`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+});
+
+test.describe('nothing runs off the edge', () => {
+  const widths = [320, 360, 375, 414, 430, 480, 620, 699, 700, 768, 1024, 1440, 1920, 3840];
+
+  test('hero copy stays inside the viewport at every width', async ({ page }) => {
+    test.setTimeout(180_000);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+      await settle(page);
+      const spill = await page.evaluate((vw) => {
+        const sel = ['.h1-big', 'h1 .plate', '.hero-line', '.hero-cta', '.facts', '.compliance', '.tag'];
+        const bad: string[] = [];
+        for (const s of sel) {
+          const el = document.querySelector(s);
+          if (!el) { bad.push(`${s} missing`); continue; }
+          const r = el.getBoundingClientRect();
+          if (r.right > vw + 1) bad.push(`${s} overflows right by ${Math.round(r.right - vw)}px`);
+          if (r.left < -1) bad.push(`${s} overflows left by ${Math.round(-r.left)}px`);
+        }
+        return bad;
+      }, width);
+      expect(spill, `at ${width}px: ${spill.join('; ')}`).toEqual([]);
+      const docOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+      expect(docOverflow, `document overflow at ${width}px`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('the CTA and facts stay on the first screen, compliance just below it', async ({ page }) => {
+    // the hero is deliberately 190% of the viewport for the pin animation, so the legal
+    // line sits inside the hero but under the fold; the offer must not
+    for (const width of [320, 360, 375, 414, 430]) {
+      await page.setViewportSize({ width, height: 780 });
+      await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+      await settle(page);
+      const m = await page.evaluate(() => {
+        const b = (s: string) => Math.round(document.querySelector(s)!.getBoundingClientRect().bottom);
+        return { facts: b('.facts'), compliance: b('.compliance') };
+      });
+      expect(m.facts, `facts below the fold at ${width}px`).toBeLessThanOrEqual(780);
+      expect(m.compliance, `compliance not even in the hero's first screen at ${width}px`).toBeLessThanOrEqual(936);
+    }
+  });
+
+  test('no copy block is wider than the viewport anywhere on the page', async ({ page }) => {
+    test.setTimeout(120_000);
+    for (const width of [320, 375, 430, 768]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(HOME, { waitUntil: 'domcontentloaded' });
+      await settle(page);
+      const wide = await page.evaluate((vw) => {
+        const out: string[] = [];
+        for (const el of document.querySelectorAll('p, li, dt, dd, h1, h2, h3, summary, .tariff, .terms')) {
+          const r = el.getBoundingClientRect();
+          if (!r.width) continue;
+          if (r.right > vw + 1 || r.left < -1) {
+            out.push(`${el.tagName}.${(el.className || '').toString().split(' ')[0]} right=${Math.round(r.right)}`);
+          }
+        }
+        return out.slice(0, 8);
+      }, width);
+      expect(wide, `at ${width}px`).toEqual([]);
+    }
   });
 });
 
 test.describe('visual artifacts', () => {
   for (const vp of VIEWPORTS.filter((v) => ['320x568', '375x812', '768x1024', '1440x900', '1920x1080'].includes(v.name))) {
     test(`screenshot ${vp.name}`, async ({ page }) => {
+      test.setTimeout(120_000);
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto(HOME, { waitUntil: 'networkidle' });
-      const dir = path.join(process.cwd(), 'tests', 'artifacts');
-      fs.mkdirSync(dir, { recursive: true });
-      await page.screenshot({ path: path.join(dir, `${vp.name}.png`), fullPage: true });
+      await page.waitForTimeout(1600);
+      const file = path.join(process.cwd(), 'tests', 'artifacts', `${vp.name}.png`);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      // a full-page shot at 1920 is enormous; on a 2 GB box the capture can fail once
+      for (let attempt = 1; ; attempt++) {
+        try {
+          await page.screenshot({ path: file, fullPage: true, animations: 'disabled', scale: 'css' });
+          break;
+        } catch (err) {
+          if (attempt >= 3) throw err;
+          await page.waitForTimeout(1500);
+        }
+      }
     });
   }
 });

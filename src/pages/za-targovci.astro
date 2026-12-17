@@ -1,0 +1,214 @@
+---
+import Prose from '../layouts/Prose.astro';
+import { site } from '../config/site';
+const base = import.meta.env.BASE_URL;
+---
+<Prose
+  title={`ЕТ за N2O: три стъпки — ${site.brand}`}
+  description="Диазотен оксид се продава само на търговци. Как се регистрира ЕТ онлайн в три стъпки, какво се вписва като дейност и колко струва."
+  eyebrow="За търговци"
+  h1="Как се купува с ЕТ"
+  lede="Продаваме само на търговци. Ако нямаш фирма, най-бързо е да регистрираш ЕТ онлайн. Отнема около час."
+>
+  <h2>Защо ти трябва</h2>
+  <p>
+    Чл. 54а от Закона за здравето забранява диазотен оксид да се продава на частни лица,
+    включително онлайн. Затова ни трябва ЕИК. ЕТ не означава офис и не те прави автоматично
+    регистриран по ДДС.
+  </p>
+
+  <h2>Стъпките</h2>
+  <ol class="steps">
+    <li>
+      <b>Вписваш ЕТ в&nbsp;Търговския регистър.</b>
+      Подаваш заявление онлайн с електронен подпис или чрез агент. Предмета на дейност го пишеш
+      със свои думи. Добави и код по НКИД&nbsp;46.39 (търговия на едро с храни) или&nbsp;47.29, ако
+      продаваш най-вече на крайни клиенти.
+    </li>
+    <li>
+      <b>Регистрираш обекта в БАБХ.</b>
+      По чл.&nbsp;26 от Закона за храните, за адреса, на който държиш стоката. Формулярът е кратък.
+      Без тази регистрация при проверка могат да ти вземат стоката.
+    </li>
+    <li>
+      <b>Получаваш ЕИК.</b>
+      Казваш ни го при поръчката и издаваме документ на ЕТ-то. Нищо друго не ни трябва.
+    </li>
+  </ol>
+
+  <p class="steps-cta">
+    Имаш ЕИК? <a class="btn" href={site.phoneHref}>Звънни: {site.phoneDisplay}</a>
+  </p>
+
+  <h2>Какво да впишеш като дейност</h2>
+  <p class="callout paste">
+    <span class="paste-label">Примерен текст, копирай го</span>
+    „Продажба на диазотен оксид и пълнители с него на търговци по смисъла на Търговския закон;
+    търговия с хранителни добавки.“
+  </p>
+  <p>Този текст покрива и чл.&nbsp;54а, и самата дейност. Лиценз не ти трябва.</p>
+
+  <h2>Колко струва</h2>
+  <p>
+    Държавната такса за вписване на ЕТ онлайн е 7,67&nbsp;€, на хартия е 15,34&nbsp;€. Трябва ти и
+    електронен подпис, ако още нямаш. Адвокат или агент взимат хонорар отгоре, но не са задължителни.
+  </p>
+
+  <h2>Данъци и ДДС</h2>
+  <ul class="ticks">
+    <li>По ДДС се регистрираш задължително, когато оборотът ти за календарната година мине 51&nbsp;130&nbsp;€. От 2027&nbsp;г. прагът става 60&nbsp;000&nbsp;€.</li>
+    <li>Ако плащаш за реклама в Google, Meta или на друга фирма от ЕС, трябва регистрация по чл.&nbsp;97а. Тя важи от първото плащане, независимо от оборота.</li>
+    <li>Счетоводител за ЕТ без служители не струва много. Можеш да водиш книгите и сам.</li>
+  </ul>
+
+  <h2>Ако не искаш ЕТ</h2>
+  <p>
+    Става и с ЕООД, но регистрацията е по-скъпа и по-бавна. За няколко бутилки на месец ЕТ
+    стига.
+  </p>
+
+  <p class="tail">
+    Имаш въпрос за регистрацията? Звънни на <a class="tel" href={site.phoneHref}>{site.phoneDisplay}</a>.
+    Цените са <a href={`${base}ceni/`}>тук</a>.
+  </p>
+</Prose>
+
+<style>
+  /* browser markers hang outside the prose column and inherit body type; number in the
+     margin, in the same mono the rest of the site counts in */
+  ol.steps {
+    list-style: none;
+    counter-reset: step;
+    margin: 0.8em 0 1.4em;
+    padding: 0;
+    display: grid;
+    gap: 20px;
+  }
+  ol.steps li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 2.1rem;
+    max-width: 58ch;
+  }
+  ol.steps li::before {
+    content: counter(step) '.';
+    position: absolute;
+    left: 0;
+    width: 1.5em;
+    text-align: right;
+    top: 0.12em;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--lamp);
+    font-variant-numeric: tabular-nums;
+  }
+  /* the bold lead-in wraps mid-phrase when it runs inside the paragraph; give it its
+     own line so the step reads as a label plus a body */
+  ol.steps b {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 1.02rem;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .steps-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    margin: 1.6em 0 0.9em;
+    color: var(--fg);
+  }
+  .steps-cta .btn {
+    min-height: 44px;
+    padding: 0 18px;
+  }
+
+  /* the quoted wording is meant to be copied, so it reads as a block, not italics */
+  .callout.paste {
+    position: relative;
+    margin: 1em 0 1.1em;
+    padding: 30px 16px 14px;
+    border-left-width: 4px;
+    border-radius: 0 8px 8px 0;
+    background: color-mix(in srgb, var(--fg) 5%, transparent);
+    font-size: 1.02rem;
+    line-height: 1.6;
+    max-width: 54ch;
+  }
+  .paste-label {
+    position: absolute;
+    top: 8px;
+    left: 16px;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  ul.ticks {
+    list-style: none;
+    margin-left: 0;
+  }
+  /* same text edge as the numbered steps above, so the page has one rail */
+  ul.ticks {
+    padding: 0;
+    display: grid;
+    gap: 0.5em;
+  }
+  ul.ticks li {
+    position: relative;
+    padding-left: 2.1rem;
+  }
+  ul.ticks li::before {
+    content: '';
+    position: absolute;
+    left: 1.05rem;
+    top: 0.72em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--lamp);
+  }
+
+  .tail {
+    margin-top: 2em;
+    padding-top: 18px;
+    border-top: 1px solid color-mix(in srgb, var(--fg) 13%, transparent);
+  }
+  .paste-label {
+    color: color-mix(in srgb, var(--fg) 72%, transparent) !important;
+  }
+
+  @media (max-width: 620px) {
+    ol.steps li {
+      padding-left: 1.7rem;
+    }
+    ul.ticks li {
+      padding-left: 1.7rem;
+    }
+    ul.ticks li::before {
+      left: 0.75rem;
+    }
+    ol.steps li::before {
+      font-size: 0.82rem;
+    }
+    .steps-cta {
+      display: block;
+    }
+    .steps-cta .btn {
+      display: flex;
+      margin-top: 10px;
+      justify-content: center;
+    }
+    .callout.paste {
+      padding: 32px 12px 12px;
+    }
+    .paste-label {
+      left: 12px;
+    }
+  }
+</style>

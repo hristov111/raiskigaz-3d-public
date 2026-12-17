@@ -1,0 +1,36 @@
+---
+import { site } from '../config/site';
+const base = import.meta.env.BASE_URL;
+const links = [
+  { href: `${base}ceni/`, label: 'Цени' },
+  { href: `${base}dostavka/`, label: 'Доставка' },
+  { href: `${base}za-targovci/`, label: 'За търговци' },
+  { href: `${base}za-nas/`, label: 'За нас' },
+  { href: `${base}faq/`, label: 'Питания' },
+  { href: `${base}kontakti/`, label: 'Контакти' }
+];
+---
+<footer class="trust-footer">
+  <div class="trust-id">
+    <p class="trust-brand">{site.brand}</p>
+    <p>
+      Продавач: <b>{site.brand}</b>, {site.legalForm}<br />
+      Адрес на управление: {site.registeredAddress}<br />
+      Работно време: {site.hours.days}, {site.hours.open}–{site.hours.close}
+    </p>
+    <p>
+      <a href={site.phoneHref}>{site.phoneDisplay}</a> ·
+      <a class:list={[!site.telegram && "is-soon"]} href={site.telegram || undefined} target={site.telegram ? "_blank" : undefined} rel="noopener" aria-disabled={!site.telegram}>Telegram</a>
+    </p>
+  </div>
+  <nav class="trust-nav" aria-label="Информация">
+    {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    <a href={`${base}usloviya/`}>Общи условия</a>
+    <a href={`${base}poveritelnost/`}>Поверителност</a>
+    <a href={`${base}pravno/`}>Правно</a>
+  </nav>
+  <p class="trust-legal">
+    Хранителна добавка E942. За хранително-вкусовата промишленост. Не е лекарство. 18+.
+    Цените са с включено ДДС.
+  </p>
+</footer>

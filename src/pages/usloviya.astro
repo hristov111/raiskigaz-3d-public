@@ -1,0 +1,172 @@
+---
+import Prose from '../layouts/Prose.astro';
+import { site } from '../config/site';
+---
+<Prose
+  title={`Общи условия — ${site.brand}`}
+  description="Условия за поръчка, цени с ДДС, доставка, плащане, документ, отказ и връщане при покупка на хранителна добавка E942."
+  eyebrow="Общи условия"
+  h1="Общи условия"
+  lede="Кой продава, на кого, на каква цена и какво правим, ако нещо не е наред."
+>
+  <p class="docmeta">Версия от 16 декември 2026 г.</p>
+
+  <div class="doc">
+    <h2><span class="n">1.</span> Кой продава</h2>
+    <p>
+      {site.brand}, {site.legalForm}, {site.registeredAddress}. Телефон
+      <a href={site.phoneHref}>{site.phoneDisplay}</a>. Продаваме хранителна добавка E942 на
+      фирми и ЕТ и издаваме документ за всяка доставка.
+    </p>
+
+    <h2><span class="n">2.</span> Какво продаваме</h2>
+    <p>
+      Хранителна добавка E942, диазотен оксид за храни, в бутилки от 640 до 2000 грама. Ползва
+      се за сметана, кремове, коктейли и нитро кафе. Не е лекарство.
+    </p>
+
+    <h2><span class="n">3.</span> Кой може да купи</h2>
+    <p>
+      Фирми и ЕТ. Законът за здравето (чл. 54а) забранява продажбата на частни лица, затова при
+      поръчка искаме ЕИК. Купувачът трябва да е навършил 18 години.
+    </p>
+
+    <h2><span class="n">4.</span> Цени</h2>
+    <p>
+      В евро, с ДДС, на страница <a href="../ceni/">цени</a>. При по-голямо количество цената на
+      бутилка пада, а за големи количества се договаряме. Доставката в София е включена в цената.
+    </p>
+
+    <h2><span class="n">5.</span> Поръчка</h2>
+    <p>
+      По телефона. Поръчката е приета, когато потвърдим количество, адрес и час. Няма минимално
+      количество.
+    </p>
+
+    <h2><span class="n">6.</span> Доставка</h2>
+    <p>
+      В София всеки ден от {site.hours.open} до {site.hours.close}, в Банско с уговорка. Часа го
+      потвърждаваме по телефона. Ако закъснеем по наша вина, можеш да откажеш поръчката или да
+      поискаш отстъпка.
+    </p>
+
+    <h2><span class="n">7.</span> Плащане</h2>
+    <p>В брой при доставката или по банков път. За всяка доставка получаваш документ.</p>
+
+    <h2><span class="n">8.</span> Връщане</h2>
+    <p>Приемаме връщане и когато бутилката няма дефект. Не сме длъжни, но така работим.</p>
+    <ul class="list">
+      <li>Провери бутилката, докато сме при теб. Ако има видим дефект, го записваме на място.</li>
+      <li>Пломбирана и неотворена бутилка можеш да върнеш до 14 дни. Разходът по връщането е твой.</li>
+      <li>Отворена бутилка приемаме само при дефект или ако тежи по-малко от обявеното.</li>
+      <li>Връщаме парите в брой или по банка до 7 работни дни.</li>
+      <li>Количества, договорени специално за теб, не се връщат.</li>
+    </ul>
+
+    <h2><span class="n">9.</span> Дефект</h2>
+    <p>
+      Ако клапата, резбата или теглото не са наред или бутилката изпуска, я сменяме или ти
+      връщаме цялата сума. Обади се до 7 дни и ни прати снимка и номера на партидата от етикета.
+      Връщането на дефектна бутилка е за наша сметка.
+    </p>
+
+    <h2><span class="n">10.</span> Съхранение</h2>
+    <p>
+      Бутилката е под налягане. Ползвай я само със сифон или диспенсър, който е за нея. Пази я
+      на хладно, далеч от деца, котлони и пряко слънце. Не я пробивай и не я хвърляй в огън.
+    </p>
+
+    <h2><span class="n">11.</span> Отговорност</h2>
+    <p>
+      Отговаряме за качеството и теглото до момента на доставката. След това спазвай
+      инструкциите на производителя на уреда, с който я ползваш.
+    </p>
+
+    <h2><span class="n">12.</span> Спор</h2>
+    <p>
+      Първо се опитваме да се разберем по телефона. Ако не стане, спорът отива в компетентния
+      съд в София.
+    </p>
+
+    <h2><span class="n">13.</span> Промени</h2>
+    <p>
+      За всяка поръчка важат условията от деня, в който е приета. Актуалната версия е тук, с
+      дата отгоре.
+    </p>
+  </div>
+
+  <style>
+    .docmeta {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: color-mix(in srgb, var(--fg) 88%, transparent);
+      margin: 0 0 1em;
+    }
+
+    /* the number is out of flow in a fixed rail, so every heading line keeps one
+       left edge and a narrow screen can never strand the number on its own line */
+    .doc {
+      --rail: 2.2rem;
+    }
+    .doc h2 {
+      position: relative;
+      padding-left: var(--rail);
+      text-wrap: balance;
+    }
+    .doc h2 .n {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: calc(var(--rail) - 0.55rem);
+      text-align: right;
+      font-size: 0.82em;
+      line-height: inherit;
+      font-weight: 600;
+      color: color-mix(in srgb, var(--fg) 55%, transparent);
+      font-variant-numeric: tabular-nums;
+    }
+    /* body copy stands on the same rail as the heading text, so the number reads as
+       the clause's index instead of as a stray */
+    .doc p,
+    .doc .cite {
+      margin-left: var(--rail);
+    }
+    .doc p {
+      text-wrap: pretty;
+    }
+
+    /* global.css clears list markers and padding; the marker hangs on the body rail so
+       item text keeps the same left edge as the paragraphs */
+    .doc .list {
+      list-style: none;
+      margin: 0.8em 0 1.2em var(--rail);
+      padding: 0;
+      display: grid;
+      gap: 0.35em;
+    }
+    .doc .list li {
+      position: relative;
+      padding-left: 1.1em;
+    }
+    .doc .list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.72em;
+      width: 0.4em;
+      height: 0.4em;
+      border-radius: 50%;
+      background: var(--lamp);
+    }
+    .doc + .prose-back {
+      margin-top: 2.8em;
+    }
+    .doc p + h2,
+    .doc ul + h2,
+    .doc .list + h2 {
+      margin-top: 2.6em;
+    }
+  </style>
+</Prose>

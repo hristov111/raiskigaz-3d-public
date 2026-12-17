@@ -8,11 +8,11 @@ const hero = products[0];
 const hero2 = products[1];
 const links = [
   { href: '#products', label: 'Бутилки' },
-  { href: '#wholesale', label: 'На едро' },
-  { href: '#quote', label: 'Оферта' },
-  { href: '#faq', label: 'Въпроси' }
+  { href: '#wholesale', label: 'Количество' },
+  { href: '#quote', label: 'Звънни' },
+  { href: '#faq', label: 'Питания' }
 ];
-const ticker = ['Само за фирми', 'Food-grade N₂O', 'E942', 'Договор и фактура', 'Доставка до обекта', 'София целогодишно'];
+const ticker = ['София и нататък', 'Кеш или превод', 'Пращаме до вратата'];
 // Everything the scroll script needs to colour the rooms, in one attribute.
 // first screen: marker doodles (three shaken copies each, so the lines can boil) and the words on the tape
 const doodleSets = [DOODLES_L, DOODLES_R].map((set) => set.map((d) => ({ d, copies: shaken(d) })));
@@ -27,7 +27,69 @@ const cash = [
   { k: 'eur', x: 92, y: 46, t: 22, d: -18, s: 1, r: -18 }, { k: 'coin', x: 10, y: 50, t: 16, d: -12, s: 0.6, r: 0 }
 ];
 const underline = shaken(UNDERLINE, 2);
-const tape = 'Food-grade N2O / E942 · Само за фирми · Фактура · ';
+const tape = 'Food-grade N2O / E942 · За хората · Купон до сутринта · ';
+const faq = [
+  { q: "Кой може да поръча?", a: "Фирми и ЕТ, така иска Законът за здравето (чл. 54а). Частно лице? Трябва ти ЕТ с вписан предмет на дейност. ЕИК даваш при поръчка." },
+  { q: "Какво е N2O (E942)?", a: "Хранителна добавка E942, диазотен оксид с хранително качество. По закон се ползва в храни като пропелент: сметана, кремове, коктейли, нитро кафе. Добавка е, не лекарство." },
+  { q: "Какво ми трябва, за да поръчам?", a: "Телефон, адрес и ЕИК. Кажи колко бутилки и кога, другото го уреждаме по телефона." },
+  { q: "Как се плаща?", a: "В брой на вратата или по банка. Цената зависи от количеството, казваме я по телефона веднага." },
+  { q: "Докъде карате?", a: "В София навсякъде. Банско с уговорка." },
+  { q: "Как се пази бутилката?", a: "Изправена, на хладно, далеч от слънце и котлони. Ползва се само със сифон или диспенсър за нея, иначе газът си отива." },
+];
+const origin = Astro.site ?? new URL(site.url);
+const pageSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ItemList',
+      '@id': `${origin.href}#products`,
+      name: 'Бутилки диазотен оксид',
+      numberOfItems: products.length,
+      itemListElement: products.map((pr, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'Product',
+          name: pr.name,
+          sku: pr.id,
+          weight: pr.net,
+          image: new URL(`img/${pr.img}`, origin).href,
+          brand: { '@type': 'Brand', name: 'Exotic Whip' },
+          description: pr.text,
+          offers: {
+            '@type': 'AggregateOffer',
+            availability: 'https://schema.org/InStock',
+            priceCurrency: 'EUR',
+            lowPrice: Math.min(...pr.prices.filter((t) => t.eur).map((t) => t.eur as number)),
+            highPrice: Math.max(...pr.prices.filter((t) => t.eur).map((t) => t.eur as number)),
+            offerCount: pr.prices.length,
+            url: new URL(`#products`, origin).href,
+            seller: { '@id': `${origin.href}#local` },
+            priceSpecification: pr.prices.filter((t) => t.eur).map((t) => ({
+              '@type': 'UnitPriceSpecification',
+              price: t.eur,
+              priceCurrency: 'EUR',
+              eligibleQuantity: { '@type': 'QuantitativeValue', minValue: t.qty, maxValue: t.qty }
+            }))
+          }
+        }
+      }))
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${origin.href}#faq`,
+      mainEntity: faq.slice(0, 3).map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a }
+      }))
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Начало', item: origin.href }]
+    }
+  ]
+};
 const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesale: rooms.wholesale, paper: rooms.paper, chapters: products.map((p) => p.room) });
 ---
 <Base>
@@ -39,7 +101,10 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
     <nav class="bar-links" aria-label="Основна навигация">
       {links.map((l) => <a href={l.href}>{l.label}</a>)}
     </nav>
-    <a class="btn btn-bar" href="#quote">Поискай оферта</a>
+    <a class="btn btn-bar btn-call" href={site.phoneHref} aria-label={`Обади се: ${site.phoneDisplay}`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z" /></svg>
+      <span class="call-num">{site.phoneDisplay}</span>
+    </a>
     <details class="bar-menu">
       <summary aria-label="Меню"><span class="burger" aria-hidden="true"></span></summary>
       <nav aria-label="Меню">
@@ -48,6 +113,8 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
       </nav>
     </details>
   </header>
+
+  <script type="application/ld+json" set:html={JSON.stringify(pageSchema)}></script>
 
   <main id="main" data-rooms={roomData} data-frames={TRAVEL_FRAMES} data-base={base}>
     <section class="hero" id="top">
@@ -66,9 +133,9 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
           ))}
         </div>
         <div class="hero-top">
-          <p class="tag"><span class="dot"></span>Food-grade N2O / E942</p>
-          <h1><span class="h1-big"><span class="mask"><span>Диазотен</span></span> <span class="mask"><span class="h1-out">оксид</span></span><svg class="h1-under" viewBox="0 0 600 40" aria-hidden="true">{[0, 1, 2].map((v) => <g class={`boil b${v}`}><g class="d ink-lime" style="--i:2;--t:.45s">{underline[v].map((p) => <path pathLength="1" d={p} />)}</g></g>)}</svg></span> <span class="plate">за професионалната кухня.</span></h1>
-          <p class="hero-line">Бутилки от 640 до 2000 грама за сифони и диспенсъри. С договор и фактура.</p>
+          <p class="tag"><span class="dot"></span>Food-grade N2O · E942</p>
+          <h1><span class="h1-big"><span class="mask"><span>Официално добавка.</span></span> <span class="mask"><span class="h1-out">Неофициално — настроение.</span></span><svg class="h1-under" viewBox="0 0 600 40" aria-hidden="true">{[0, 1, 2].map((v) => <g class={`boil b${v}`}><g class="d ink-lime" style="--i:2;--t:.45s">{underline[v].map((p) => <path pathLength="1" d={p} />)}</g></g>)}</svg></span> <span class="plate">хранителна добавка E942 (диазотен оксид).</span></h1>
+          <p class="hero-line">Бутилки от 640 до 2000 грама. Звънни, кажи колко и къде, докарваме ги до вратата.</p>
         </div>
         {[0, 1].map((n) => (
           <div class={n === 0 ? 'hero-stage' : 'hero-stage hero-stage2'}>
@@ -106,19 +173,23 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z" /></svg>
               Обади се, брат
             </a>
-            {site.telegram && (
-              <a class="btn btn-big btn-ghost" href={site.telegram} target="_blank" rel="noopener">
+            <a
+              class:list={['btn btn-big btn-ghost', !site.telegram && 'is-soon']}
+              href={site.telegram || undefined}
+              target={site.telegram ? '_blank' : undefined}
+              rel="noopener"
+              aria-disabled={!site.telegram}
+            >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.6 2.9 10.8c-.9.35-.88 1.1-.16 1.33l4.7 1.47 1.8 5.6c.22.62.4.86.83.86.42 0 .6-.19.84-.42l2.3-2.24 4.76 3.52c.87.48 1.5.23 1.72-.81l3.1-14.6c.32-1.28-.49-1.86-1.3-1.5zM8.2 13.2l9.6-6.05c.45-.27.86-.12.52.18l-7.9 7.14-.3 3.3z" /></svg>
-                Пиши в Telegram
-              </a>
-            )}
+              Пиши в Telegram
+            </a>
           </div>
           <ul class="facts">
-            <li>Само за фирми</li>
-            <li>Фактура и банков превод</li>
-            <li>София целогодишно</li>
+            <li>За търговци</li>
+            <li>С документ</li>
+            <li>София, всеки ден</li>
           </ul>
-          <p class="compliance">Не продаваме на физически лица. За хранителни цели. Не за директно вдишване.</p>
+          <p class="compliance">Хранителна добавка за хранително-вкусовата промишленост. Не е лекарство. Не за директно вдишване. 18+.</p>
         </div>
         <div class="hero-flood" aria-hidden="true"></div>
       </div>
@@ -138,18 +209,62 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
             <p class="tag"><span class="dot"></span>{p.name}</p>
             <h2>{p.claim[0]} <span class="plate">{p.claim[1]}</span></h2>
             <p class="chapter-text">{p.text}</p>
-            <p class="spec">Нето {p.net}{p.volume ? ` / съд ${p.volume}` : ''} / E942 / цена по оферта</p>
+            <p class="spec">
+              Нето {p.net.replace(' g', ' грама')}{p.volume ? ` / съд ${p.volume}` : ''} / E942 (за храни) / партида: вж. етикета /
+              {p.prices[0].eur ? ` от ${p.prices[0].eur} €` : ' по договаряне'}
+            </p>
+            <details class="tariff">
+              <summary>
+                <span>Цени по количество</span>
+                <b class="tariff-hint" aria-hidden="true">{`${p.prices.length} нива`}</b>
+                <i aria-hidden="true"></i>
+              </summary>
+              <div class="tariff-body">
+                <div class="tariff-card">
+                <ul class="tariff-chips">
+                  {(() => {
+                    const units = p.prices.filter((t) => t.eur).map((t) => (t.eur as number) / t.qty);
+                    const best = units.length ? Math.min(...units) : 0;
+                    return p.prices.map((t, ti) => {
+                      const unit = t.eur ? (t.eur as number) / t.qty : null;
+                      const isBest = unit !== null && unit === best && p.prices.filter((x) => x.eur).length > 1;
+                      const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ','));
+                      return (
+                        <li class={!t.eur ? 'is-talk' : isBest ? 'is-best' : ''}>
+                          <b>{t.qty}{!t.eur && ti === p.prices.length - 1 ? '+' : ''}</b>
+                          <span>
+                            <strong>{t.eur ? `${t.eur} €` : 'договор'}</strong>
+                            {unit !== null && <em>{fmt(unit)} €/бр</em>}
+                            {isBest && <i class="best-flag">най-изгодно</i>}
+                          </span>
+                          <u aria-hidden="true"></u>
+                        </li>
+                      );
+                    });
+                  })()}
+                </ul>
+                {i === 0 && (
+                  <p class="tariff-note">С включено ДДС и доставка из София. Банско — с уговорка.</p>
+                )}
+                </div>
+              </div>
+            </details>
             <div class="chapter-cta">
               <a class="btn" href={site.phoneHref} aria-label={`Обади се за ${p.name}`}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z" /></svg>
                 Обади се
               </a>
-              {site.telegram && (
-                <a class="btn btn-ghost" href={site.telegram} target="_blank" rel="noopener" aria-label={`Пиши в Telegram за ${p.name}`}>
+              <a
+                class:list={['btn btn-ghost', !site.telegram && 'is-soon']}
+                href={site.telegram || undefined}
+                target={site.telegram ? '_blank' : undefined}
+                rel="noopener"
+                aria-disabled={!site.telegram}
+                aria-label={`Пиши в Telegram за ${p.name}`}
+              >
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.6 2.9 10.8c-.9.35-.88 1.1-.16 1.33l4.7 1.47 1.8 5.6c.22.62.4.86.83.86.42 0 .6-.19.84-.42l2.3-2.24 4.76 3.52c.87.48 1.5.23 1.72-.81l3.1-14.6c.32-1.28-.49-1.86-1.3-1.5zM8.2 13.2l9.6-6.05c.45-.27.86-.12.52.18l-7.9 7.14-.3 3.3z" /></svg>
-                  Telegram
-                </a>
-              )}
+                Telegram
+              </a>
             </div>
           </div>
         </article>
@@ -166,19 +281,19 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
         <img src={`${base}img/family.webp`} alt="Четирите бутилки една до друга, 3D визуализация" width="1400" height="788" loading="lazy" decoding="async" />
       </figure>
       <div class="wholesale-copy">
-        <p class="tag rise" style="--d:.42"><span class="dot"></span>На едро</p>
+        <p class="tag rise" style="--d:.42"><span class="dot"></span>Количество</p>
         <h2>
-          <span class="line" style="--d:.47"><span>За заведения,</span></span>
-          <span class="line" style="--d:.54"><span class="plate">които не спират.</span></span>
+          <span class="line" style="--d:.47"><span>Взимаш повече,</span></span>
+          <span class="line" style="--d:.54"><span class="plate">плащаш по-малко.</span></span>
         </h2>
-        <p class="wholesale-text rise" style="--d:.6">Редовен график, една фактура и цена, която пада с обема.</p>
+        <p class="wholesale-text rise" style="--d:.6">Кажи колко искаш. Шест бутилки по 670 g излизат под 21 € едната, а надолу пада с количество.</p>
         <ul class="terms">
-          <li style="--d:.64;--chip:#FF2E93"><b><span data-count="5">5</span>+</b><span>бутилки: безплатна доставка</span></li>
-          <li style="--d:.69;--chip:#C6E820"><b><span data-count="30">30</span>+</b><span>бутилки: индивидуална цена</span></li>
-          <li style="--d:.74;--chip:#FF8A1F"><b>Фактура</b><span>плащане с банков превод</span></li>
-          <li style="--d:.79;--chip:#18D6FF"><b>График</b><span>редовни доставки по договаряне</span></li>
+          <li style="--d:.64;--chip:#FF2E93"><b><span data-count="5">5</span>+</b><span>бутилки: доставката е безплатна</span></li>
+          <li style="--d:.69;--chip:#C6E820"><b><span data-count="30">30</span>+</b><span>бутилки: цената пада още</span></li>
+          <li style="--d:.74;--chip:#FF8A1F"><b>Плащане</b><span>кеш на вратата или по банка</span></li>
+          <li style="--d:.79;--chip:#18D6FF"><b>График</b><span>когато ти е удобно</span></li>
         </ul>
-        <a class="btn rise" style="--d:.85" href="#quote">Поискай оферта</a>
+        <a class="btn rise" style="--d:.85" href={site.phoneHref}>Звънни за цена</a>
       </div>
     </section>
 
@@ -191,12 +306,12 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
     <section class="quote" id="quote">
       <div class="sheet">
         <div class="sheet-head">
-          <p class="tag"><span class="dot"></span>Оферта</p>
-          <h2>Обадете се <span class="plate">от името на фирмата.</span></h2>
-          <p class="sheet-text">Връщаме цена и график според количествата.</p>
+          <p class="tag"><span class="dot"></span>Обаждане</p>
+          <h2>Звънни. <span class="plate">Кажи колко.</span></h2>
+          <p class="sheet-text">Кажи какво искаш и къде. Връщаме цена веднага.</p>
           <svg class="badge" viewBox="0 0 200 200" aria-hidden="true">
             <defs><path id="badge-ring" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
-            <text><textPath href="#badge-ring" textLength="486" lengthAdjust="spacing">САМО ЗА ФИРМИ / E942 / FOOD-GRADE / N2O /</textPath></text>
+            <text><textPath href="#badge-ring" textLength="486" lengthAdjust="spacing">ЗА ХОРАТА / E942 / FOOD-GRADE / N2O /</textPath></text>
             <circle cx="100" cy="100" r="34" />
           </svg>
         </div>
@@ -205,10 +320,11 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
             {[...site.phoneDisplay].map((ch, i) => <span class="digit" style={`--i:${i}`} aria-hidden="true">{ch === ' ' ? ' ' : ch}</span>)}
           </a>
           <dl class="sheet-list">
-            <div><dt>Фирма и ЕИК</dt><dd>за договора и фактурата</dd></div>
-            <div><dt>Вид и адрес на обекта</dt><dd>докъде доставяме</dd></div>
-            <div><dt>Количества</dt><dd>кои бутилки и по колко</dd></div>
-            <div><dt>Колко често</dt><dd>еднократно или по график</dd></div>
+            <div><dt>Фирма/ЕТ и ЕИК</dt><dd>за документа</dd></div>
+            <div><dt>Какво</dt><dd>бутилки и грамаж</dd></div>
+            <div><dt>Къде</dt><dd>адрес или квартал</dd></div>
+            <div><dt>Колко</dt><dd>една или кашон</dd></div>
+            <div><dt>Кога</dt><dd>още днес или по график</dd></div>
           </dl>
         </div>
       </div>
@@ -217,17 +333,15 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
     <section class="faq" id="faq">
       <div class="wrap faq-grid">
         <div>
-          <p class="tag"><span class="dot"></span>Въпроси</p>
-          <h2>Преди да поискате <span class="plate">оферта.</span></h2>
+          <p class="tag"><span class="dot"></span>Питания</p>
+          <h2>Преди да звъннеш, <span class="plate">виж тук.</span></h2>
         </div>
         <div class="faq-list">
-          <details><summary>Кой може да поръчва?</summary><p>Фирми и регистрирани обекти, които работят с храна: сладкарници, ресторанти, кетъринг, хотели, барове с кухня. Не продаваме на физически лица.</p></details>
-          <details><summary>Какво е N2O (E942)?</summary><p>Диазотен оксид с хранително качество, разрешена добавка E942. В кухнята се ползва в сифони и диспенсъри за бита сметана, мусове и еспуми.</p></details>
-          <details><summary>Какво ви трябва за оферта?</summary><p>Име на фирмата, ЕИК, адрес на обекта и ориентировъчни количества. Ако искате редовни доставки, кажете и колко често.</p></details>
-          <details><summary>Как се плаща?</summary><p>По фактура, с банков превод. Цената е според обема и графика и я получавате в офертата.</p></details>
-          <details><summary>Докъде доставяте?</summary><p>До обекти в София през цялата година. За сезонни обекти в Банско, Слънчев бряг и Созопол уговаряме доставка по заявка.</p></details>
-          <details><summary>Как се съхраняват бутилките?</summary><p>Бутилките са съдове под налягане. Дръжте ги изправени, на хладно, далеч от топлина и пряко слънце, и ги ползвайте само със съответния регулатор и сифон.</p></details>
+          {faq.slice(0, 3).map((f) => (
+            <details><summary>{f.q}</summary><p>{f.a}</p></details>
+          ))}
         </div>
+        <p class="faq-more"><a href="faq/">Още питания</a></p>
       </div>
     </section>
   </main>
@@ -241,24 +355,41 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
     <div class="wrap">
       <div class="footer-top">
         <div class="footer-call">
-          <p class="tag"><span class="dot"></span>За фирми и обекти</p>
+          <p class="tag"><span class="dot"></span>Контакт</p>
           <a class="footer-phone" href={site.phoneHref}>{site.phoneDisplay}</a>
-          <a class="quiet" href="#quote">Поискай оферта</a>
+          <a class:list={["quiet", !site.telegram && "is-soon"]} href={site.telegram || undefined} target={site.telegram ? "_blank" : undefined} rel="noopener" aria-disabled={!site.telegram}>Или пиши в Telegram</a>
         </div>
         <div class="footer-col">
-          <h2>Покритие</h2>
-          <p>София, целогодишно</p>
-          <p>Банско, Слънчев бряг и Созопол по заявка</p>
-          <p>Доставка до обекта, с фактура</p>
+          <h2>Къде караме</h2>
+          <p>София всеки ден, Банско с уговорка</p>
+          <p><a href="dostavka/">Кога идваме</a></p>
         </div>
         <div class="footer-col">
           <h2>Безопасност</h2>
-          <p>Съд под налягане. Да се използва само със съответен сифон или диспенсър. Да се съхранява далеч от деца, топлина и пряка слънчева светлина. Не пробивайте и не изгаряйте.</p>
+          <p>Съд под налягане: само със сифон или диспенсър.</p>
+          <p><a href="usloviya/">Как се пази</a></p>
         </div>
       </div>
+      <nav class="footer-links" aria-label="Информация">
+        <a href="#main">Начало</a>
+        <a href="ceni/">Цени</a>
+        <a href="dostavka/">Доставка</a>
+        <a href="za-targovci/">За търговци</a>
+        <a href="za-nas/">За нас</a>
+        <a href="faq/">Питания</a>
+        <a href="kontakti/">Контакти</a>
+        <a href="usloviya/">Общи условия</a>
+        <a href="poveritelnost/">Поверителност</a>
+        <a href="pravno/">Правно</a>
+      </nav>
       <div class="footer-bottom">
-        <span>© 2026 {site.brand}</span>
-        <span>Food-grade N2O (E942). Само за фирми. Не за директно вдишване.</span>
+        <span class="footer-id">
+          © 2026 {site.brand}<br />
+          Продавач: {site.brand}, {site.legalForm}<br />
+          {site.registeredAddress}<br />
+          <a href="kontakti/">Контакти</a>
+        </span>
+        <span class="footer-legal">Хранителна добавка E942, за хранително-вкусовата промишленост. Не е лекарство.<br /><b class="badge-18 nowrap">18+</b></span>
         <a href="#main">Нагоре</a>
       </div>
     </div>
@@ -268,6 +399,8 @@ const roomData = JSON.stringify({ hero: rooms.hero, night: rooms.night, wholesal
     import '../scripts/page.ts';
   </script>
   <script>
-    import '../stage/boot.ts';
+    // the 3D stage is the heaviest thing on the page: let the first paint happen first
+    const whenIdle = window.requestIdleCallback ?? ((cb) => setTimeout(cb, 1500));
+    whenIdle(() => import('../stage/boot.ts'));
   </script>
 </Base>

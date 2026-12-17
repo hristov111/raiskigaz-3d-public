@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../config/site';
+const base = import.meta.env.BASE_URL;
+---
+<Base
+  title={`404 — ${site.brand}`}
+  description="Страницата не е намерена. Обратно към началото или директно по телефона."
+  canonical={`${site.url}404`}
+>
+  <main id="main">
+    <section class="notfound">
+      <p class="tag"><span class="dot"></span>404</p>
+      <h1>Тая страница я няма. <span class="plate">Ние обаче сме тук.</span></h1>
+      <p class="hero-line">Линкът е стар или адресът е сбъркан. Върни се в началото или ни звънни.</p>
+      <p>
+        <a class="btn" href={base}>Към началото</a>
+        <a class="btn btn-ghost" href={site.phoneHref}>Или звънни: {site.phoneDisplay}</a>
+      </p>
+    </section>
+  </main>
+</Base>

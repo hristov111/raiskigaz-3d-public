@@ -1,0 +1,141 @@
+---
+import Prose from '../layouts/Prose.astro';
+import { site } from '../config/site';
+
+const rules = [
+  {
+    n: '1.', title: 'Продажба само на търговци',
+    quote:
+      'Закон за здравето, чл. 54а, т. 1: забранява се продажбата на диазотен оксид и пълнители с него, включително онлайн, на физически лица, извън случаите на еднолични търговци, чийто предмет на дейност включва продажбата му на търговци.',
+    reading:
+      'Затова искаме фирма или ЕТ и издаваме документ. Ако си частно лице, трябва първо да регистрираш ЕТ.'
+  },
+  {
+    n: '2.', title: 'Какво е диазотен оксид по закон',
+    quote:
+      'Регламент (ЕО) 1333/2008, приложение II: хранителна добавка E942, разрешена за всички категории храни с изключение на храни за кърмачета и малки деца, без числово ограничение (quantum satis).',
+    reading:
+      'Приложението го води като пропелент и опаковъчен газ. В тази категория го продаваме. Не е за вдишване.'
+  },
+  {
+    n: '3.', title: 'Къде е позволена употреба',
+    quote:
+      'Закон за храните, чл. 78а: в обекти за производство и преработка на храни и в заведения за обществено хранене, когато се ползва като добавка в помещенията за приготвяне на храни.',
+    reading: 'Сметана, кремове, коктейли и нитро кафе се приготвят в обекта, не на масата пред клиента.'
+  },
+  {
+    n: '4.', title: 'Непълнолетни',
+    quote:
+      'Наказателен кодекс, чл. 193, ал. 3 (в сила от 29.07.2025): продажба на лице под 18 години е престъпление — до 4 години лишаване от свобода и глоба от 5000 до 10 000 лв.',
+    reading:
+      'Отговаря лично човекът, който продава, а не фирмата. Затова питаме за възрастта при всяка поръчка. Глобите в НК са в лева и се преизчисляват в евро по фиксирания курс.'
+  },
+  {
+    n: '5.', title: 'Етикетиране на добавката',
+    quote:
+      'Регламент (ЕО) 1333/2008, чл. 22: наименование и/или Е-номер, указанието „за храни“, условия за съхранение и употреба, партиден номер, инструкции за употреба, име и адрес на продавача, нетно количество, срок на годност.',
+    reading:
+      'Всичко това е на етикета на всяка бутилка. При рекламация ни трябват партидата и срокът от него.'
+  },
+  {
+    n: '6.', title: 'Какво не е',
+    quote: 'Не е лекарство и не е медицинско изделие.',
+    reading:
+      'Не лекува и не замества лечение. Продаваме го като хранителна добавка и не обещаваме никакъв ефект върху здравето.'
+  }
+];
+---
+<Prose
+  title={`Правно: защо N2O се продава на търговци — ${site.brand}`}
+  description="Какво казва законът за продажбата на диазотен оксид (E942): чл. 54а ЗЗ, чл. 78а ЗХ, чл. 193 НК, Регламент 1333/2008."
+  eyebrow="Правно"
+  h1="Какво казва законът"
+  lede="Продаваме хранителна добавка E942 на търговци и издаваме документ. Ето законите, на които стъпваме."
+>
+  <p class="docmeta">Версия от 16 декември 2026 г.</p>
+
+  <div class="doc">
+    <p>
+      Продавач: {site.brand}, {site.legalForm}, {site.registeredAddress}, телефон
+      <a href={site.phoneHref}>{site.phoneDisplay}</a>. Условията за поръчка, доставка и връщане са
+      в <a href="../usloviya/">общите условия</a>.
+    </p>
+
+    {rules.map((r) => (
+      <>
+        <h2><span class="n">{r.n}</span><span>{r.title}</span></h2>
+        <blockquote class="cite">{r.quote}</blockquote>
+        <p>{r.reading}</p>
+      </>
+    ))}
+
+    <h2><span class="n">7.</span><span>Тълкуване</span></h2>
+    <blockquote class="cite">
+      Тълкуването е наше. Това не е юридическа консултация.
+    </blockquote>
+    <p>
+      При конкретен спор се обърни към адвокат. Цитираме текстовете по действащата редакция. Ако
+      ти трябват дословно, провери ги в „Държавен вестник“.
+    </p>
+  </div>
+
+  <style>
+    .docmeta {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: color-mix(in srgb, var(--fg) 88%, transparent);
+      margin: 0 0 1em;
+    }
+
+    /* the number is out of flow in a fixed rail, so every heading line keeps one
+       left edge and a narrow screen can never strand the number on its own line */
+    .doc {
+      --rail: 2.2rem;
+    }
+    .doc h2 {
+      position: relative;
+      padding-left: var(--rail);
+      text-wrap: balance;
+    }
+    .doc h2 .n {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: calc(var(--rail) - 0.55rem);
+      text-align: right;
+      font-size: 0.82em;
+      line-height: inherit;
+      font-weight: 600;
+      color: color-mix(in srgb, var(--fg) 55%, transparent);
+      font-variant-numeric: tabular-nums;
+    }
+    /* body copy stands on the same rail as the heading text, so the number reads as
+       the clause's index instead of as a stray */
+    .doc p,
+    .doc .cite {
+      margin-left: var(--rail);
+    }
+    .doc p {
+      text-wrap: pretty;
+    }
+
+    /* the statute is quoted, never confused with our own reading of it */
+    .doc .cite {
+      margin: 0 0 1em;
+      padding: 0.6em 0.7em 0.6em 1.2em;
+      border: 1px solid color-mix(in srgb, var(--fg) 13%, transparent);
+      border-left: 3px solid var(--lamp);
+      border-radius: 2px;
+      background: color-mix(in srgb, var(--fg) 8%, transparent);
+      font-size: 0.95rem;
+      line-height: 1.65;
+      max-width: 60ch;
+      color: color-mix(in srgb, var(--fg) 88%, transparent);
+    }
+    .doc .cite + p {
+      margin-top: 0;
+    }
+  </style>
+</Prose>

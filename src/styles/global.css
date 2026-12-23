@@ -282,7 +282,7 @@ html.has-spun .hero-hint{opacity:0;scale:.7}
   .hero-bottom{margin-top:clamp(16px,calc(var(--sv) * 3),32px)}
   .hero-stage{margin:calc(clamp(10px,calc(var(--sv) * 2),26px) * -1) 0 calc(var(--foot) * -1)}
   /* as wide as the gap between the bottles and a little more, unless the screen is too low for two such lines and everything under them */
-  .h1-big{display:flex;flex-direction:column;align-items:center;font-size:clamp(2.6rem,min(10vw,(calc(var(--sv) * 100) - 500px) / 1.75),14rem)}
+  .h1-big{display:flex;flex-direction:column;align-items:center;font-size:clamp(2.6rem,min(9.5vw,calc(var(--sv) * 13)),11rem)}
   h1 .plate{font-size:clamp(1.2rem,min(2.9vw,calc(var(--sv) * 5)),3.1rem);transform-origin:50% 50%}
   .hero-line{margin-top:1.3rem}
   .hero-cta,.facts{justify-content:center}

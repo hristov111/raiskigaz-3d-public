@@ -1,8 +1,8 @@
 // Single source for business facts, the four bottles and the colour of each room.
 
 export const site = {
-  brand: 'N2O София',
-  short: 'N2O',
+  brand: 'VIP Exotic Whip',
+  short: 'VIP',
   url: 'https://raiskigazsofia.com/',
   phoneDisplay: '088 419 6237',
   phoneHref: 'tel:+359884196237',

@@ -419,15 +419,14 @@ if ('IntersectionObserver' in window) {
   zones.forEach((z) => io.observe(z));
 }
 
-/* ---------- the phone number rolls in ---------- */
-const phone = document.querySelector('.sheet-phone');
-if (phone) {
+/* ---------- the phone number rolls in, and the order slip lands ---------- */
+for (const el of document.querySelectorAll('.sheet-phone, .sheet-body')) {
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((entries, io) => {
-      if (entries.some((e) => e.isIntersecting)) { phone.classList.add('in'); io.disconnect(); }
-    }, { threshold: 0.6 }).observe(phone);
+      if (entries.some((e) => e.isIntersecting)) { el.classList.add('in'); io.disconnect(); }
+    }, { threshold: 0.2 }).observe(el);
   } else {
-    phone.classList.add('in');
+    el.classList.add('in');
   }
 }
 
